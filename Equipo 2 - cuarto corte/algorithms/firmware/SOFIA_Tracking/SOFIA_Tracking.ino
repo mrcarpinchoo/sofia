@@ -58,48 +58,63 @@ constexpr unsigned NODE_ID=1;
 constexpr uint32_t TS_MS=20,TRACK_TIMEOUT_MS=500;
 constexpr float OSC_HZ[2]={25000000.0f,25000000.0f};
 constexpr uint8_t PRESCALE=121;
-constexpr float Q_LIMIT=20,RADIUS=15,VMAX=150,AMAX=120;
+constexpr float Q_LIMIT=90,RADIUS=15,VMAX=150,AMAX=120;
 // Rango angular por servo SIN limites calibrados (el telefono y el HTML usan 15).
-// Con limites A/B calibrados el rango sale de ellos (hasta Q_LIMIT_CAL).
-constexpr float DEFAULT_RANGE=15,Q_LIMIT_CAL=45;
+// Sin limites de software: el rango sale de los limites A/B o de MIN_US..MAX_US.
+constexpr float DEFAULT_RANGE=15,Q_LIMIT_CAL=90;
 constexpr int POINTS=24;
-constexpr int UNITS=8,AXES=2;
+constexpr int UNITS=16,AXES=2;
 constexpr uint32_t I2C_HZ=100000;
 // Un servo: pulso a 0 grados (us), sentido (+1/-1) y limites A/B de fabrica (us; 0 = sin).
 struct ServoCal{float centerUs;int8_t sign;int limA,limB;};
 // Filas: U1..UNITS. Columnas: q1 (PCA 0x40) y q2 (PCA 0x41), canal = unidad-1.
 // Valores de FABRICA: una placa nueva arranca con ellos y CALRESET vuelve a ellos.
 // Lo que se calibra en el HTML se guarda en el ESP32 (NVS) y tiene prioridad.
-// U1-U4: calibracion medida el 2026-11-17 desde el modo Calibracion del HTML.
-// U5-U8: sin calibrar (copian el centro original de U1, sin limites).
+// U1-U4: centros medidos el 2026-11-17; sin limites de fabrica (se fijan con Lim A/B en el HTML).
+// U5-U16: sin calibrar (copian el centro original de U1, sin limites); calibrar desde el HTML.
 constexpr ServoCal SERVO[UNITS][AXES]={
- {{1465,1, 875,2075},{1850,1,1330,2100}}, // U1
- {{1700,1,1075,2100},{1730,1,1230,2050}}, // U2
- {{1810,1,1175,2100},{1540,1, 980,2100}}, // U3
- {{1770,1,1125,2100},{1330,1, 800,1900}}, // U4
+ {{1465,1,   0,   0},{1850,1,   0,   0}}, // U1
+ {{1700,1,   0,   0},{1730,1,   0,   0}}, // U2
+ {{1810,1,   0,   0},{1540,1,   0,   0}}, // U3
+ {{1770,1,   0,   0},{1330,1,   0,   0}}, // U4
  {{1675,1,   0,   0},{1780,1,   0,   0}}, // U5
  {{1675,1,   0,   0},{1780,1,   0,   0}}, // U6
  {{1675,1,   0,   0},{1780,1,   0,   0}}, // U7
  {{1675,1,   0,   0},{1780,1,   0,   0}}, // U8
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U9
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U10
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U11
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U12
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U13
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U14
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U15
+ {{1675,1,   0,   0},{1780,1,   0,   0}}, // U16
 };
 static_assert(UNITS>=1&&UNITS<=16,"Cada PCA9685 tiene 16 canales: maximo 16 unidades");
 constexpr float US_PER_DEG[2]={11.6667f,11.6667f};
-constexpr float MIN_US[2]={800,800},MAX_US[2]={2100,2100};
+constexpr float MIN_US[2]={500,500},MAX_US[2]={2500,2500};  // recorrido completo del MG90S
 HardwareSerial Bus(2);
 // Calibracion en tiempo de ejecucion (NVS). centerUs empieza con SERVO[][].
 Preferences prefs;
 float centerUs[UNITS][AXES];
 int limA[UNITS][AXES]={},limB[UNITS][AXES]={};  // 0 = sin marcar
 int calUs[UNITS][AXES]={};                       // pulso directo de calibracion; 0 = sin
-bool hasLim(int u,int a){return limA[u][a]&&limB[u][a];}
+// Limites validos: A y B marcados y separados al menos LIM_MIN_SPAN us (unos 8.5 grados).
+// Si se marcaron casi en el mismo punto se ignoran, para que el servo no quede trabado.
+constexpr int LIM_MIN_SPAN=100;
+bool hasLim(int u,int a){return limA[u][a]&&limB[u][a]&&abs(limA[u][a]-limB[u][a])>=LIM_MIN_SPAN;}
 float loUs(int u,int a){return hasLim(u,a)?fmaxf(MIN_US[a],min(limA[u][a],limB[u][a])):MIN_US[a];}
 float hiUs(int u,int a){return hasLim(u,a)?fminf(MAX_US[a],max(limA[u][a],limB[u][a])):MAX_US[a];}
-void clearCal(){memset(calUs,0,sizeof(calUs));}
+// Calibracion: solo el ultimo servo movido con CALUS recibe pulso; los demas en FULL_OFF.
+int calSolo=-1;                                  // indice u*AXES+a, -1 = todos
+void clearCal();
 bool healthy=false,armed=false,moving=false,circle=false,streaming=false;
 float q[UNITS][AXES]={},startQ[UNITS][AXES]={},targetQ[UNITS][AXES]={},trackQ[UNITS][AXES]={},duration=0;
 float distance=0,tAcc=0,tCruise=0,vPeak=0,dAcc=0;
 uint32_t started=0,tick=0,lastTrack=0;
 int circleIndex=0,powered=0;  // powered: servos energizados desde ARM (U1q1, U1q2, U2q1...)
+// Al salir del modo solo se vuelven a energizar de uno en uno (powered=0).
+void clearCal(){memset(calUs,0,sizeof(calUs));if(calSolo>=0){calSolo=-1;powered=0;}}
 // Lineas de hasta 2*16 angulos: "TRACKALL" + 32 x " -15.00" = 233 caracteres.
 constexpr size_t CMD_LEN=320;
 char usbLine[CMD_LEN],rsLine[CMD_LEN];size_t usbN=0,rsN=0;bool usbDrop=false,rsDrop=false;
@@ -163,7 +178,7 @@ bool outputQ(){
   for(int u=0;u<UNITS;u++){
    float us=pulseUs(u,a);
    uint16_t count=uint16_t(lroundf(us*OSC_HZ[a]/((PRESCALE+1)*1000000.0f)));
-   bool on=u*AXES+a<powered;
+   bool on=u*AXES+a<powered&&(calSolo<0||calSolo==u*AXES+a);
    Wire.write(uint8_t(0));Wire.write(uint8_t(0));Wire.write(uint8_t(count&255));
    Wire.write(uint8_t(on?((count>>8)&15):0x10));
   }
@@ -243,22 +258,27 @@ void saveCal(int u,int a){
 }
 void loadCal(){
  prefs.begin("sofia_cal",false);
+ // CAL_VER 2: recorrido completo 500-2500 us. Los limites guardados con versiones
+ // anteriores (rango 800-2100) se borran una vez; los centros se conservan.
+ constexpr int CAL_VER=2;
+ const bool resetLimits=prefs.getInt("ver",1)!=CAL_VER;
  for(int u=0;u<UNITS;u++)for(int a=0;a<AXES;a++){
   char k[8];
   snprintf(k,sizeof(k),"c%d_%d",u,a);float c=prefs.getFloat(k,SERVO[u][a].centerUs);
   centerUs[u][a]=(isfinite(c)&&c>=MIN_US[a]&&c<=MAX_US[a])?c:SERVO[u][a].centerUs;
   snprintf(k,sizeof(k),"a%d_%d",u,a);limA[u][a]=prefs.getInt(k,SERVO[u][a].limA);
   snprintf(k,sizeof(k),"b%d_%d",u,a);limB[u][a]=prefs.getInt(k,SERVO[u][a].limB);
+  if(resetLimits){limA[u][a]=limB[u][a]=0;saveCal(u,a);}
  }
+ if(resetLimits){prefs.putInt("ver",CAL_VER);Serial.println("CAL limites anteriores borrados (version 2, recorrido completo)");}
 }
 // Lista separada por comas de UNITS*AXES enteros, orden U1q1,U1q2,U2q1...
 void appendList(String& s,const char* name,int (*f)(int,int)){
  s+=' ';s+=name;s+='=';
  for(int u=0;u<UNITS;u++)for(int a=0;a<AXES;a++){if(u||a)s+=',';s+=String(f(u,a));}
 }
-// Rango en grados de un servo: de sus limites calibrados o +/-DEFAULT_RANGE.
+// Rango en grados de un servo: de sus limites A/B, o de MIN_US..MAX_US si no tiene.
 void degRange(int u,int a,float& lo,float& hi){
- if(!hasLim(u,a)){lo=-DEFAULT_RANGE;hi=DEFAULT_RANGE;return;}
  float k=SERVO[u][a].sign*US_PER_DEG[a],d1=(loUs(u,a)-centerUs[u][a])/k,d2=(hiUs(u,a)-centerUs[u][a])/k;
  lo=fmaxf(-Q_LIMIT_CAL,fminf(d1,d2));hi=fminf(Q_LIMIT_CAL,fmaxf(d1,d2));
 }
@@ -278,7 +298,7 @@ void calCommand(char* line,uint8_t src){
  if(src!=SRC_USB){reply(src,"ERR calibracion solo por USB");return;}
  if(strcmp(line,"CALGET")==0){
   String s="OK CAL units="+String(UNITS);
-  appendList(s,"p",[](int u,int a){return (armed&&u*AXES+a<powered)?int(lroundf(pulseUs(u,a))):0;});
+  appendList(s,"p",[](int u,int a){return (armed&&u*AXES+a<powered&&(calSolo<0||calSolo==u*AXES+a))?int(lroundf(pulseUs(u,a))):0;});
   appendList(s,"c",[](int u,int a){return int(lroundf(centerUs[u][a]));});
   appendList(s,"la",[](int u,int a){return limA[u][a];});
   appendList(s,"lb",[](int u,int a){return limB[u][a];});
@@ -300,6 +320,7 @@ void calCommand(char* line,uint8_t src){
   if(sscanf(line,"%11s %*d %*d %d %c",cmd,&v,&extra)!=2){reply(src,"ERR CALUS unidad eje us");return;}
   if(v<MIN_US[a]||v>MAX_US[a]){reply(src,"ERR pulso fuera de MIN_US..MAX_US");return;}
   calUs[u][a]=int(fmaxf(loUs(u,a),fminf(hiUs(u,a),v)));  // no sale de los limites
+  calSolo=u*AXES+a;                                       // solo este servo con pulso
   if(!outputQ())return;
   char out[40];snprintf(out,sizeof(out),"OK CALUS %d %d %d",u+1,a+1,calUs[u][a]);reply(src,out);return;
  }
@@ -387,7 +408,7 @@ void execute(char* line,uint8_t src){
   clearCal();circle=true;circleIndex=0;nextCircle();reply(src,"OK circulo por tramos");return;
  }
  if(strcmp(cmd,"MOVE")==0&&sscanf(line,"%15s %f %f %c",cmd,&a,&b,&extra)==3){
-  if(!validTarget(a,b)){reply(src,"ERR angulo/pulso fuera de rango; limite angular +/-20 grados");return;}
+  if(!validTarget(a,b)){reply(src,"ERR angulo/pulso fuera de rango; limite angular +/-90 grados");return;}
   clearCal();circle=false;plan(a,b);reply(src,"OK MOVE");return;
  }
  reply(src,"ERR comando");

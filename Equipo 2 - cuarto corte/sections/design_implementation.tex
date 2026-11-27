@@ -7,7 +7,7 @@ Figure~\ref{fig:architecture}\linelabel{ln:system} separates perception, command
 \begin{tikzpicture}[>=Latex,node distance=10mm,box/.style={draw,rounded corners,align=center,font=\small,minimum height=11mm,text width=30mm},line/.style={->,thick}]
 \node[box] (cam) {PC camera\\Body / hand observations};
 \node[box,right=of cam,text width=43mm] (pc) {Desktop browser\\Target, kinematics, filtering\\Tracking / manual / calibration};
-\node[box,right=16mm of pc,text width=34mm] (esp) {ESP32 DevKit\\Stream ownership, limits,\\calibration (NVS), Wi-Fi AP};
+\node[box,right=13mm of pc,text width=34mm] (esp) {ESP32 DevKit\\Stream ownership, limits,\\calibration (NVS), Wi-Fi AP};
 \node[box,right=of esp] (pca) {Two PCA9685\\Channel $N-1$ per unit};
 \node[box,below=of pca] (servo) {Servos\\Two per unit};
 \node[box,below=of pc,text width=43mm] (phone) {Phone browser (page served by ESP32)\\Pad, kinematics, filtering};
@@ -32,9 +32,9 @@ The gesture vocabulary is Open Palm, Closed Fist, Victory, Pointing Up, and Hear
 \end{equation}
 in millimeters and seconds, updated at a fixed step of $1/120$ s. The selectable conditioners are exponential averaging, moving mean, median, second-order Butterworth, rate limiting, rest-to-rest trapezoidal and quintic profiles, and second-order spring/PD smoothers of the reference; none of them uses measured servo angles.
 
-Algorithm~\ref{alg:reference}\linelabel{ln:alg} summarizes one update of the desktop bridge, which streams the $N$ units reported by the controller. It scales each filtered virtual angle by $g\in\{0.2,0.5,1\}$ and clips the transmitted reference to $\pm15^\circ$:
+Algorithm~\ref{alg:reference}\linelabel{ln:alg} summarizes one update of the desktop bridge, which streams the $N$ units reported by the controller. It scales each filtered virtual angle by $g\in\{0.2,0.5,1\}$ and clips the transmitted reference to $\pm90^\circ$, leaving the per-servo limits to the controller:
 \begin{equation}
-q_{\mathrm{cmd},i}=\operatorname{sat}_{[-15^\circ,15^\circ]}(gq_{\mathrm{virtual},i}).\label{eq:command}
+q_{\mathrm{cmd},i}=\operatorname{sat}_{[-90^\circ,90^\circ]}(gq_{\mathrm{virtual},i}).\label{eq:command}
 \end{equation}
 In manual mode, the page sends MOVEUNIT, which moves the selected unit with the firmware profile while the other units return to their centers.
 
@@ -63,7 +63,7 @@ In manual mode, the page sends MOVEUNIT, which moves the selected unit with the 
 \end{algorithm}
 
 \subsection{Controller Firmware, Calibration, and Fault Handling}\label{sec:controller}
-The\linelabel{ln:fw} final controller firmware, flashed on the bench ESP32, is archived with its SHA-256 hash and reports protocol \texttt{SOFIA\_TRACKALL} and its number of units $N$; the flashed build uses $N=8$, of which four units are connected. Axis 1 of unit $i$ is driven by channel $i-1$ of the PCA9685 at 0x40 and axis 2 by the same channel at 0x41. The command set comprises ARM, STREAM, a TRACKALL frame of $2N$ angles, MOVE, MOVEUNIT, CIRCLE, STOP, OFF, STATUS, LIMITS, and USB-only calibration commands. A TRACKALL frame is validated completely before any channel changes: it must contain exactly $2N$ finite angles within $\pm20^\circ$ ($\pm45^\circ$ for servos with calibrated limits), and the resulting pulses are clamped to 800--2100 $\mu$s and to the calibrated limits. Every command is acknowledged; the desktop page keeps a single exchange pending with a 1.8 s response timeout.
+The\linelabel{ln:fw} final controller firmware, flashed on the bench ESP32, is archived with its SHA-256 hash and reports protocol \texttt{SOFIA\_TRACKALL} and its number of units $N$; the flashed build uses $N=16$, the full panel, of which four units are connected. Axis 1 of unit $i$ is driven by channel $i-1$ of the PCA9685 at 0x40 and axis 2 by the same channel at 0x41. The command set comprises ARM, STREAM, a TRACKALL frame of $2N$ angles, MOVE, MOVEUNIT, CIRCLE, STOP, OFF, STATUS, LIMITS, and USB-only calibration commands. A TRACKALL frame is validated completely before any channel changes: it must contain exactly $2N$ finite angles within $\pm90^\circ$, and the resulting pulses are clamped to each servo's calibrated limits or, without them, to the full servo travel of 500--2500 $\mu$s. Every command is acknowledged; the desktop page keeps a single exchange pending with a 1.8 s response timeout.
 
 The firmware updates the outputs every 20 ms, writing the channels of each driver in one I$^2$C transfer, and ARM switches on one servo per period to limit the inrush current. If no valid TRACKALL frame arrives for 500 ms during streaming, or the streaming phone disconnects, it holds the last command and notifies the stream owner with \texttt{EVENT TRACK\_TIMEOUT HOLD}; this watchdog is distinct from the page's 800 ms body-detection hold.
 
@@ -74,10 +74,10 @@ MOVE,\linelabel{ln:fw-claim} MOVEUNIT, and CIRCLE follow a trapezoidal profile l
 \end{equation}
 which gives 1.8$^\circ$ per 20 ms period, is therefore enforced by the rate-limiting conditioner of the desktop or phone page, whose default is 90$^\circ$/s; the default conditioners are ``none'' on the desktop page and exponential averaging on the phone.
 
-\linelabel{ln:cal}Each servo has a center pulse and two travel limits, set from the calibration mode of the desktop page and stored in the ESP32's non-volatile memory; the limits clamp the final pulse in every mode. Table~\ref{tab:cal} lists the calibration of U1--U4 made on 2026-11-17 on the bench; U5--U8 keep the factory centers of 1675 and 1780 $\mu$s without limits. The scale is 11.6667 $\mu$s per degree. Both PCA9685 OE inputs remain tied to ground, as fixed by the revised board; OFF clears the outputs through I$^2$C and does not remove actuator power.
+\linelabel{ln:cal}Each servo has a center pulse and two travel limits at least 100 $\mu$s apart, set from the desktop page's calibration mode, which powers only the adjusted servo, and stored in non-volatile memory; the limits clamp the final pulse in every mode. Table~\ref{tab:cal} lists the bench calibration of U1--U4 of 2026-11-17. The flashed firmware keeps these centers, cleared the earlier limits on its first boot when the pulse range was widened, and starts U5--U16 at 1675 and 1780 $\mu$s. The scale is 11.6667 $\mu$s/$^\circ$. Both PCA9685 OE inputs remain tied to ground, as fixed by the revised board; OFF clears the outputs through I$^2$C and does not remove actuator power.
 
 \begin{table}[t]
-\caption{Servo calibration stored on the ESP32 (2026-11-17), pulse widths in $\mu$s.}\label{tab:cal}
+\caption{Servo calibration of 2026-11-17, pulse widths in $\mu$s; the centers are the firmware's factory values.}\label{tab:cal}
 \centering\footnotesize
 \begin{tabular}{ccccc}
 \toprule Unit & $q_1$ center & $q_1$ limits & $q_2$ center & $q_2$ limits\\\midrule
@@ -89,7 +89,7 @@ U4 & 1770 & 1125--2100 & 1330 & 800--1900\\\bottomrule
 \end{table}
 
 \subsection{Phone Interface and Stream Ownership}\label{sec:phone}
-\linelabel{ln:phone}The ESP32 creates the WPA2 access point \texttt{SOFIA-Maestro}, serves the phone page at 192.168.4.1, and accepts one command per WebSocket message on port 81; its transmit power is reduced to 8.5 dBm to avoid brownout resets on USB power. While a finger rests on the pad, the phone maps its position to a target on a plane 800 mm in front of the panel, solves Eq.~\eqref{eq:ik} for the connected units, clips each angle to its calibrated range ($\pm15^\circ$ without limits), applies one of the desktop conditioners at 120 Hz (default exponential averaging, $\tau=0.35$ s), and sends a TRACKALL frame about every 50 ms with one command pending. After the finger lifts, it keeps sending for 400 ms and the firmware then holds. The page measures the round trip from each command to the ESP32 reply and displays the p95 of the last 100.
+\linelabel{ln:phone}The ESP32 creates the WPA2 access point \texttt{SOFIA-Maestro}, serves the phone page at 192.168.4.1, and accepts one command per WebSocket message on port 81; its transmit power is reduced to 8.5 dBm to avoid brownout resets on USB power. While a finger rests on the pad, the phone maps its position to a target on a plane 800 mm in front of the panel, solves Eq.~\eqref{eq:ik} for the $N$ units, clips each angle to the range reported by the controller, applies one of the desktop conditioners at 120 Hz (default exponential averaging, $\tau=0.35$ s), and sends a TRACKALL frame about every 50 ms with one command pending. After the finger lifts, it keeps sending for 400 ms and the firmware then holds. The page measures the round trip from each command to the ESP32 reply and displays the p95 of the last 100.
 
 The firmware arbitrates stream ownership between the USB link and each phone (Table~\ref{tab:authority}). STOP and OFF are accepted from any source, and a STOP from the phone during a PC stream also blocks the PC from resuming on its own.
 

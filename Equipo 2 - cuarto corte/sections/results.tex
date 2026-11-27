@@ -2,7 +2,7 @@
 \subsection{Numerical Consistency and Reference Conditioning}
 \emph{Numerical.}\linelabel{ln:hedge2} The archived evaluation contains 50 target samples for sixteen units, or 800 configurations. The maximum direction error with the arccosine metric is $1.2074\times10^{-6}$ degrees, and no unreachable target occurred, which satisfies the numerical criterion R1.
 
-\emph{Software test.}\linelabel{ln:arch} An archived step test of the rate-limiting conditioner used a 30$^\circ$ reference, 30 Hz updates, and a 90$^\circ$/s limit. The maximum increment was 3$^\circ$ per sample, and the response reached 95\% in approximately 0.33 s. Figure~\ref{fig:filters} shows the responses of the browser conditioners to a 10$^\circ$ step: the median filter preserves abrupt changes, Butterworth and lightly damped springs overshoot, and only the rate limiter and the rest-to-rest profiles bound each increment.
+\emph{Software test.}\linelabel{ln:arch} An archived step test of the rate-limiting conditioner used a 30$^\circ$ reference, 30 Hz updates, and a 90$^\circ$/s limit. The maximum increment was 3$^\circ$ per sample, and the response reached 95\% in approximately 0.33 s. Figure~\ref{fig:filters} shows the conditioners' responses to a 10$^\circ$ step: only the rate limiter and the rest-to-rest profiles bound each increment, and Butterworth and lightly damped springs overshoot.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{figures/filter_steps.pdf}
@@ -59,7 +59,7 @@ Current at 0.10 V & & 0.49 A & 4.4 A\\\bottomrule
 \emph{CAD.} KiCad 9.0.2 design-rule checking with schematic parity reported four warnings, zero unconnected items, and zero parity discrepancies. The warnings concern silkscreen placement (two) and footprint libraries unavailable in the checking environment (two).
 
 \subsection{Integration Increments and Physical Status}
-Table~\ref{tab:incr}\linelabel{ln:incr} records the integration increments with their dates, tests, and versions. \emph{Author observation.} The final firmware runs on the bench ESP32 with four units connected; the phone page connects to it, and the four units have been calibrated from the desktop page (Table~\ref{tab:cal}). On the original board, the bench source was set to 5 V with a 1.5 A limit, and readings of approximately 1.4 and 0.9 A were observed, within the 0.8--2.0 A range implied by the datasheet movement current for eight servos. Recorded mobile timing and range (R10--R11) and the board voltage drop (R13) are not part of this article.
+Table~\ref{tab:incr}\linelabel{ln:incr} records the integration increments with their dates, tests, and versions. \emph{Author observation.} The final 16-unit firmware runs on the bench ESP32 with four units connected, and the phone page connects to it; the four units were calibrated from the desktop page (Table~\ref{tab:cal}). On the original board, the bench source was set to 5 V with a 1.5 A limit, and readings of approximately 1.4 and 0.9 A were observed, within the 0.8--2.0 A range implied by the datasheet movement current for eight servos. Recorded mobile timing and range (R10--R11) and the board voltage drop (R13) are not part of this article.
 
 \begin{table*}[t]
 \caption{Integration increments. Dates are those of the archived files or commits.}\label{tab:incr}
@@ -69,7 +69,8 @@ Table~\ref{tab:incr}\linelabel{ln:incr} records the integration increments with 
 2026-09-21 & MATLAB kinematic model, 16 units, 120 mm pitch & Numerical: 50 targets $\times$ 16 units & Max.\ error $1.71\times10^{-6}$ deg & Milestone-1 report\\
 2026-11-11 & Four-pair TRACK4 firmware and desktop bridge & Software: host build with stubs; authors' bench operation of 8 servos & Four pairs addressed independently & Package; commit \texttt{a3be33a} (2026-11-16)\\
 2026-11-16 & PC-hosted mobile gateway (superseded) & Software: source inspection of authority rules & Single owner, priority Stop & Milestone-3 package\\
-2026-11-17 & Phone over the ESP32's Wi-Fi; TRACKALL for $N$ units; calibration in NVS & Flashed on the bench ESP32; phone page connected; U1--U4 calibrated & Running on the bench; Table~\ref{tab:cal} & Final package, SHA-256 in repository\\
+2026-11-17 & Phone over the ESP32's Wi-Fi; TRACKALL for $N$ units; calibration in NVS & Flashed on the bench ESP32; phone page connected; U1--U4 calibrated & Running on the bench; Table~\ref{tab:cal} & Package of 2026-11-17\\
+2026-11-26 & Firmware for the 16-unit panel; full servo travel; single-servo calibration & Flashed on the bench ESP32 & Running with four units connected & Final firmware, SHA-256 in repository\\
 2026-11-16 & Revised power-distribution PCB & CAD: KiCad 9.0.2 DRC with parity & 0 unconnected, 0 parity errors, 4 warnings & DRC report\\
 2026-11-26 & Heart at 3$^\circ$ with post-filter box; final firmware archived & Software: 14 filter settings in Node.js; copper bound & Envelope held; $\ge11.37$ mm modeled; 22.5 m$\Omega$ & Tag \texttt{corte-4}\\\bottomrule
 \end{tabularx}
@@ -87,7 +88,7 @@ R1 & Met (numerical) & Archived 800-configuration test, maximum $1.21\times10^{-
 R2 & Not met & Five static gesture configurations implemented & Three dynamic gestures and recognition metrics absent\\
 R3 & Partial & Persistent latch logic and radial pattern & Timed physical/user evidence not recorded\\
 R4 & Not measured & Browser processing and serial path implemented & No FPS dataset or event-to-ACK latency distribution\\
-R5 & Partial & Heart at 3$^\circ$ in code, box held in 14 settings; calibrated pulse limits; 90$^\circ$/s rate limiter in both pages; phone streams $\le150^\circ$/s & Rate limiter optional; transitions and physical clearance unmeasured\\
+R5 & Partial & Heart at 3$^\circ$ in code, box held in 14 settings; per-servo pulse limits; 90$^\circ$/s rate limiter in both pages; phone streams $\le150^\circ$/s & Rate limiter optional; limits to be reset; transitions and clearance unmeasured\\
 R6 & Partial & Netlist, logic domains, datasheet-based budget, copper bound & Supply rating and connector margins unverified\\
 R7 & Partial & Firmware with 500 ms hold, hold on phone disconnect, atomic validation & Fault timing not recorded\\
 R8 & Not measured & Per-servo centers and limits of U1--U4 & No independent angle grid, hysteresis, or uncertainty\\

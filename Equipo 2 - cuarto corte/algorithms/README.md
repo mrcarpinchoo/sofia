@@ -1,7 +1,7 @@
 # SOFIA · kinetic panel
 
 Firmware and control pages for the SOFIA prototype, built up gradually to 16
-units: **8 units (16 servos) for now**. Each unit has two joints (q1 about x,
+units: **16 units (32 servos)**. Each unit has two joints (q1 about x,
 q2 about y) driven by servos on two PCA9685 boards, all controlled by one
 classic ESP32.
 
@@ -39,8 +39,8 @@ sent to the hardware, each with its own angles.
 | U1–U3 | top row | 0x40 CH0–2 | 0x41 CH0–2 |
 | U4–U7 | 2nd row | 0x40 CH3–6 | 0x41 CH3–6 |
 | U8 | 3rd row, leftmost | 0x40 CH7 | 0x41 CH7 |
-| U9–U12 (later) | rest of 3rd row | 0x40 CH8–11 | 0x41 CH8–11 |
-| U13–U16 (later) | bottom row | 0x40 CH12–15 | 0x41 CH12–15 |
+| U9–U12 | rest of 3rd row | 0x40 CH8–11 | 0x41 CH8–11 |
+| U13–U16 | bottom row | 0x40 CH12–15 | 0x41 CH12–15 |
 
 **Adding units.** In `SOFIA_Tracking.ino`, raise `UNITS` (maximum 16) and add
 one row per new unit to `SERVO[][]`, then reflash. STATUS reports `units=N`
@@ -55,12 +55,12 @@ ground. MAX485: DI ← TX26, RO → RX27 (through a 5 V/3.3 V adapter),
 DE+RE ← GPIO25.
 
 **Calibration.** `SERVO[][]` in the `.ino` has one row per unit and, for q1
-and q2, the pulse at 0° (µs) and the direction (+1/−1). All rows start with
-1675 / 1780 µs and +1, the values measured on U1. Scale 11.6667 µs/°, pulses
-limited to 800–2100 µs. **Only U1 is calibrated:** if another servo isn't
-level at 0°, adjust only its centre; if it turns the wrong way, flip only its
-sign; then reflash. 0° means the calibrated centre, not a generic 1500 µs
-pulse. Use the PC page's *Manual individual* mode to test one unit at a
+and q2, the pulse at 0° (µs), the direction (+1/−1) and the factory limits A/B.
+U1–U4 hold the values measured on 2026-11-17; U5–U16 start at 1675 / 1780 µs,
++1 and no limits, and should be calibrated from the PC page (saved in NVS).
+Scale 11.6667 µs/°, pulses limited to 800–2100 µs. If a servo turns the wrong
+way, flip only its sign and reflash. 0° means the calibrated centre, not a
+generic 1500 µs pulse. Use the PC page's *Manual individual* mode to test one unit at a
 time.
 
 ## Calibration from the PC page (saved on the ESP32)
@@ -109,7 +109,7 @@ clamped to 800–2100 µs and to the calibrated limits.
 6. Serial Monitor at **115200**, press **EN**. Expected:
    ```
    MOVE/CIRCLE: VMAX=150 grados/s, AMAX=120 grados/s^2. TRACK: filtros HTML, sin perfil adicional.
-   Listo: 8 unidades. ARM, MOVE q1 q2, CIRCLE, STOP, OFF, STATUS, STREAM, TRACKALL ...
+   Listo: 16 unidades. ARM, MOVE q1 q2, CIRCLE, STOP, OFF, STATUS, STREAM, TRACKALL ...
    WIFI red SOFIA-Maestro lista: en el telefono abrir http://192.168.4.1/
    WIFI potencia 8.5 dBm
    ```

@@ -1,5 +1,5 @@
 \section{Introduction}\label{sec:intro}
-\IEEEPARstart{I}{nteractive} kinetic surfaces turn digital information into physical motion, which makes them useful for expressive installations and for teaching the connection between perception, geometry, electronics, and control. A convincing response must remain interpretable when camera observations fluctuate, several people appear, or an actuator cannot follow the requested motion; it must also respect the electrical and mechanical limits of the hardware.
+\IEEEPARstart{I}{nteractive} kinetic surfaces turn digital information into physical motion, which makes them useful for expressive installations and for teaching the connection between perception, geometry, electronics, and control. Their response must stay interpretable when observations fluctuate or several people appear, within the electrical and mechanical limits of the hardware.
 
 SOFIA\linelabel{ln:dossier} is a honeycomb of sixteen hexagonal units, each with two rotational degrees of freedom driven by two MG90S servos. The reference design uses an ESP32-C3, two PCA9685 PWM drivers for the 32 servos, and RS-485/Modbus for expansion \cite{dossier}. Our prototype keeps the two-driver topology but uses a classic ESP32 over USB, and the revised board omits RS-485. Here, a \emph{unit} is one two-axis mechanism and the \emph{panel} is the sixteen-unit assembly.
 
@@ -44,7 +44,7 @@ MediaPipe Hands \cite{mphands} & Palm detector and 21-point hand model & Observa
 OpenPose \cite{openpose} & Bottom-up multi-person pose association & Alternative for crowded body-pose scenes & Speed and hand quality need local evaluation\\
 Kinematic/workspace studies \cite{hexapod,workspace,parallelogram} & Angle handling; geometry-dependent feasible regions & Branches, singularities, and collisions checked separately & Different chains; constraints rederived\\
 Web robot control \cite{webrobots} & Central web interface; ROS bridge; Gazebo start/stop response & Separation of command and robot response & Different plant and timing boundaries\\
-This work & Desktop/mobile software; revised PCB; four servo pairs & Requirements R10--R13 define the criteria & Mobile timing and measured drop open\\\bottomrule
+This work & Desktop/phone software; 16-unit firmware, four units connected; revised PCB & Requirements R10--R13 define the criteria & Mobile timing and measured drop open\\\bottomrule
 \end{tabularx}
 \end{table*}
 

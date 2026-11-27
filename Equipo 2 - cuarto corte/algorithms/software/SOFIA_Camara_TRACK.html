@@ -43,7 +43,7 @@ aside{display:flex;flex-direction:column;overflow:hidden;min-height:0}.aside-hea
 <p id="hwAck" class="hint">Estado físico sin confirmar</p>
 <label for="hwMode">Modo de control físico</label><select id="hwMode"><option value="all">Seguimiento de las unidades del HTML</option><option value="manual">Manual individual · otras al centro</option><option value="cal">Calibración · centros y límites por servo</option></select>
 <details id="hwCalBox" open hidden><summary>Calibración de servos</summary>
-<p class="hint">Requiere ARM. Mueve cada servo en µs hasta que su placa quede nivelada y pulsa <b>Guardar centro</b>: ese pulso será su 0°. Para limitar su recorrido llévalo a un extremo → <b>Lím A</b>, al otro → <b>Lím B</b> (✕ los quita). Todo se guarda en el ESP32 y se conserva al reiniciar. Los límites aplican en todos los modos: seguimiento, manual y teléfono.</p>
+<p class="hint">Requiere ARM. Mueve cada servo en µs hasta que su placa quede nivelada y pulsa <b>Guardar centro</b>: ese pulso será su 0°. Para limitar su recorrido llévalo a un extremo → <b>Lím A</b>, al otro → <b>Lím B</b> (✕ los quita). Todo se guarda en el ESP32 y se conserva al reiniciar. Los límites aplican en todos los modos: seguimiento, manual y teléfono. Al mover un servo, los demás se apagan (sin PWM) para que solo ese consuma corriente; al salir de Calibración se vuelven a encender uno por uno.</p>
 <div id="hwCalUnits"></div>
 <p class="hint">Valores guardados (filas para SERVO[][] del .ino como respaldo; el signo no se calibra aquí):</p>
 <pre id="hwCalCode">Conecta y elige este modo.</pre>
@@ -52,15 +52,15 @@ aside{display:flex;flex-direction:column;overflow:hidden;min-height:0}.aside-hea
 <details open><summary>Control manual individual</summary>
 <label for="hwUnit">Unidad física que deseas mover</label><select id="hwUnit"><option value="1">Unidad 1 · canal 0</option><option value="2">Unidad 2 · canal 1</option><option value="3">Unidad 3 · canal 2</option><option value="4">Unidad 4 · canal 3</option></select>
 <p class="hint">Elige modo Manual individual. Al entrar o cambiar de unidad se centran todas; prepara q1/q2 y pulsa Enviar. Solo la seleccionada se aparta de su centro. El retorno al centro usa el perfil del Arduino.</p>
-<label class="range-label" for="hwQ1">q1 <output id="hwQ1Out">0°</output></label><input id="hwQ1" type="range" min="-15" max="15" step="0.5" value="0">
-<label class="range-label" for="hwQ2">q2 <output id="hwQ2Out">0°</output></label><input id="hwQ2" type="range" min="-15" max="15" step="0.5" value="0">
+<label class="range-label" for="hwQ1">q1 <output id="hwQ1Out">0°</output></label><input id="hwQ1" type="range" min="-85" max="85" step="0.5" value="0">
+<label class="range-label" for="hwQ2">q2 <output id="hwQ2Out">0°</output></label><input id="hwQ2" type="range" min="-85" max="85" step="0.5" value="0">
 <button id="hwCenter" class="wide">Preparar destino 0 / 0</button><button id="hwSend" class="wide" disabled>Enviar movimiento manual</button>
 </details>
 <label for="hwGain">Escala de ángulos del HTML</label><select id="hwGain"><option value="0.2">20% · primera prueba</option><option value="0.5">50%</option><option value="1">100%</option></select>
 <button id="hwFollow" class="wide" disabled>Iniciar seguimiento del HTML</button>
 <p id="hwTarget" class="hint">Se copian los q1/q2 filtrados de las unidades virtuales 1–N a las físicas 1–N. La selección de telemetría no cambia este mapeo.</p>
 <p id="hwProtocol" class="hint">Esperando identificar firmware.</p><p id="hwReadout" class="hint">Sin telemetría</p>
-<p class="hint">Destinos limitados a ±15°. TRACK envía referencias filtradas aproximadamente a 20 Hz, sin añadir rampas en Arduino; el PWM sigue a ~50 Hz. Sin filtro puede haber cambios bruscos: empieza con escala 20%. Las lecturas son consignas, no posiciones medidas.</p>
+<p class="hint">Sin límite de software en la página: cada pulso se recorta a los límites A/B del servo o a 500–2500 µs. TRACK envía referencias filtradas aproximadamente a 20 Hz, sin añadir rampas en Arduino; el PWM sigue a ~50 Hz. Sin filtro puede haber cambios bruscos: empieza con escala 20%. Las lecturas son consignas, no posiciones medidas.</p>
 <details><summary>Uso, filtros y conexión</summary>
 <p class="hint">1. Conecta USB a 115200, con el Monitor Serie cerrado. 2. Confirma que se reconoce el firmware y enciende la fuente de servos. 3. Marca la comprobación y pulsa ARM. 4. Prueba un movimiento manual pequeño. 5. Escoge cámara, cursor o trayectoria y el filtro. Selecciona Seguimiento de las unidades. 6. Pulsa Iniciar seguimiento: cada unidad física copia la unidad virtual del mismo número.</p>
 <p class="hint">Cámara: pulsa Activar cámara en el apartado 04, permite acceso y elige Personas o Gestos. Requiere Internet para descargar MediaPipe. Durante la carga de cámara o pérdida de detección corporal se retiene la consigna y se reanuda automáticamente al recuperar seguimiento. Los gestos conservan sus bucles como en el HTML original. STOP cancela el seguimiento hasta que pulses Iniciar.</p>
@@ -54646,7 +54646,7 @@ function bindHardware(){
  let counts=0,unknown=true,canStream=false,streaming=false,suspended=false,hwUnits=0;
  // Calibración: cola de comandos CAL* y último CALGET.
  let calQueue=[],calDirty=false,calTick=0,cal={units:0,p:[],c:[],la:[],lb:[]},calBuilt=0,prevMode='all';
- const US_PER_DEG=11.6667,CAL_MIN=800,CAL_MAX=2100;
+ const US_PER_DEG=11.6667,CAL_MIN=500,CAL_MAX=2500;
  // Unidades fisicas que informa el firmware: opciones del selector manual.
  function unitOptions(){
   const sel=el('hwUnit'),keep=Number(sel.value);
@@ -54746,7 +54746,7 @@ function bindHardware(){
    for(const angle of u.q){
     const degrees=angle/rad*gain;
     if(!Number.isFinite(degrees))throw Error('Referencia no válida U'+(i+1));
-    result.push(Math.max(-15,Math.min(15,degrees)));
+    result.push(Math.max(-90,Math.min(90,degrees)));  // el firmware recorta a los limites de cada servo
    }
   }
   el('hwTarget').textContent=result.reduce((rows,x,i)=>{
@@ -54832,7 +54832,7 @@ function bindHardware(){
    await new Promise(r=>setTimeout(r,1200));
    if(closing||!writer)throw Error('Conexión cancelada');
    await checked('STATUS');if(!canStream)throw Error('Carga el firmware SOFIA_TRACKALL incluido');ready=true;counts=0;
-   ['hwQ1','hwQ2'].forEach((id,i)=>{el(id).value=Math.max(-15,Math.min(15,q[i]));el(id+'Out').textContent=Number(el(id).value).toFixed(1)+'°';});
+   ['hwQ1','hwQ2'].forEach((id,i)=>{el(id).value=Math.max(-85,Math.min(85,q[i]));el(id+'Out').textContent=Number(el(id).value).toFixed(1)+'°';});
    log(health?'Firmware reconocido. Conexión a 115200; seguimiento apagado. '+(armed?'Ya está habilitado.':'Puedes encender la fuente y habilitar los centros calibrados.'):'ESP32 informa health=0: revisa PCA/cableado y reinicia.');
   }catch(e){const msg=e.message;if(port)await disconnect();log('No se pudo conectar: '+msg+'. Cierra el Monitor Serie y comprueba el firmware.');}
   finally{opening=false;buttons();}
@@ -54857,8 +54857,10 @@ function bindHardware(){
   log('Unidad '+el('hwUnit').value+' seleccionada; destinos manuales restablecidos a cero.');
  };
  // ---------- Calibración ----------
- const calLo=i=>cal.la[i]&&cal.lb[i]?Math.max(CAL_MIN,Math.min(cal.la[i],cal.lb[i])):CAL_MIN;
- const calHi=i=>cal.la[i]&&cal.lb[i]?Math.min(CAL_MAX,Math.max(cal.la[i],cal.lb[i])):CAL_MAX;
+ // Igual que el firmware: A y B separados al menos 100 µs; si no, no hay límites.
+ const calHas=i=>cal.la[i]&&cal.lb[i]&&Math.abs(cal.la[i]-cal.lb[i])>=100;
+ const calLo=i=>calHas(i)?Math.max(CAL_MIN,Math.min(cal.la[i],cal.lb[i])):CAL_MIN;
+ const calHi=i=>calHas(i)?Math.min(CAL_MAX,Math.max(cal.la[i],cal.lb[i])):CAL_MAX;
  function calSend(cmd){
   const m=/^CALUS (\d+) (\d) /.exec(cmd);
   if(m){const k=calQueue.findIndex(x=>x.startsWith(`CALUS ${m[1]} ${m[2]} `));if(k>=0){calQueue[k]=cmd;void pump();return;}}
@@ -54902,9 +54904,9 @@ function bindHardware(){
    if(p){us.textContent=p+' µs';us.classList.remove('off');}else{us.textContent='sin PWM';us.classList.add('off');}
    sv.querySelector('.cen').textContent=c;
    sv.querySelector('.deg').textContent=p?(((p-c)/US_PER_DEG>=0?'+':'')+((p-c)/US_PER_DEG).toFixed(1)+'° vs centro'):'—';
-   const both=cal.la[i]&&cal.lb[i];
+   const both=calHas(i);
    sv.querySelector('.lim').textContent=both?`límites ${calLo(i)}–${calHi(i)} µs (${((calHi(i)-calLo(i))/US_PER_DEG).toFixed(0)}°)`:
-    cal.la[i]?`Lím A=${cal.la[i]} µs · falta B`:cal.lb[i]?`Lím B=${cal.lb[i]} µs · falta A`:'sin límites';
+    cal.la[i]&&cal.lb[i]?`A=${cal.la[i]} y B=${cal.lb[i]} µs muy juntos: ignorados`:cal.la[i]?`Lím A=${cal.la[i]} µs · falta B`:cal.lb[i]?`Lím B=${cal.lb[i]} µs · falta A`:'sin límites';
    const r=sv.querySelector('.rng');r.style.left=pct(calLo(i));r.style.width=`calc(${pct(calHi(i))} - ${pct(calLo(i))})`;
    sv.querySelector('.cmk').style.left=pct(c);
    const ps=sv.querySelector('.pos');ps.style.display=p?'':'none';ps.style.left=`calc(${pct(p||c)} - 1px)`;
@@ -54925,7 +54927,7 @@ function bindHardware(){
  el('hwSend').onclick=()=>{
   if(!ready||!health||!armed||moving)return;
   const target=['hwQ1','hwQ2'].map(id=>Number(el(id).value));
-  if(!target.every(x=>Number.isFinite(x)&&Math.abs(x)<=15)){log('Referencia manual inválida');return;}
+  if(!target.every(x=>Number.isFinite(x)&&Math.abs(x)<=85)){log('Referencia manual inválida');return;}
   if(el('hwMode').value!=='manual')return;
   requestAction(`MOVEUNIT ${el('hwUnit').value} ${target[0].toFixed(2)} ${target[1].toFixed(2)}`);
  };

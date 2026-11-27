@@ -1,6 +1,7 @@
 # Delivery archive and the team package it was built from (copied into algorithms/)
 Equipo 2 - cuarto corte.zip
 SOFIA_4_Unidades_entrega/
+sofiafirmware/
 # LaTeX build files
 *.aux
 *.log

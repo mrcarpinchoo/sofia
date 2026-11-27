@@ -25,7 +25,7 @@ Then build the letter in `../Equipo 2 - respuesta - cuarto corte/` with two pdfl
 | `bibliography.bib` | The 15 cited references |
 | `algorithms/software/SOFIA_Camara_TRACK.html` | Desktop page (USB): simulation, vision, kinematics, filters, calibration mode, TRACKALL bridge. Heart at 3° with post-filter box |
 | `algorithms/firmware/SOFIA_Tracking/` | Final ESP32 firmware (flashed on the bench) and the phone page it serves over its own Wi-Fi; see `algorithms/firmware/VERSION.md` |
-| `algorithms/README.md`, `algorithms/LEEME_MONTAJE.md` | Team's flashing, wiring, calibration and operation guides for the final firmware |
+| `algorithms/README.md` | Team's flashing, wiring, calibration and operation guide for the final firmware |
 | `algorithms/analysis/make_figures.py` | Figures and Heart bound (needs NumPy, Matplotlib) |
 | `algorithms/analysis/heart_filter_check.js` | Heart envelope after filtering, using the page's own code: `node heart_filter_check.js <page.html>` |
 | `algorithms/analysis/power_path_bound.py` | Copper loop-resistance bound of the revised board: `python3 power_path_bound.py ../../cads/redesign/SOFIA.kicad_pcb` |
@@ -33,7 +33,7 @@ Then build the letter in `../Equipo 2 - respuesta - cuarto corte/` with two pdfl
 | `documents/supplementary/corte4_results/` | Heart simulation (final page at 3° and before the fix at 32°) and resistance bound, JSON |
 | `documents/supplementary/` | DRC/ERC reports, Heart bound, historical second-milestone results and programs |
 | `documents/CHANGES_CORTE4.md` | Change made for each review observation (for the team log) |
-| `documents/history/` | Superseded TRACK4 firmware (`a3be33a`), third-milestone Python gateway, delivered third-milestone PDF, reply letter, notes and bibliography |
+| `documents/history/` | Superseded firmware (8-unit build of 2026-11-17 with its guides; TRACK4 `a3be33a`), third-milestone Python gateway, delivered third-milestone PDF, reply letter, notes and bibliography |
 | `documents/third_party/` | Licenses of the bundled algorithm packages |
 
 ## Reproducing the new results
