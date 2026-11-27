@@ -1,0 +1,761 @@
+{
+  "board": {
+    "width_mm": 139.3,
+    "height_mm": 79.0,
+    "copper_layers": 2,
+    "thickness_mm": 1.6,
+    "zones": 0,
+    "footprints": 10,
+    "segments": 135,
+    "vias": 2,
+    "via_size_mm": 0.6,
+    "via_drill_mm": 0.3,
+    "kicad_version": "9.0",
+    "netclass_default_track_mm": 0.2,
+    "stackup_defined": false
+  },
+  "schematic": {
+    "placed_symbols": 14,
+    "wires": 36,
+    "global_labels": 44,
+    "junctions": 4,
+    "no_connect_markers": 29,
+    "notes": [
+      "U1: I2C 0x40 - A0:A5 abiertos",
+      "U2: I2C 0x41 - A0 cerrado"
+    ]
+  },
+  "components": [
+    {
+      "ref": "U4",
+      "value": "MAX485",
+      "lib": "SOFIA_Modulos:MAX485_Modulo",
+      "footprint": "SOFIA_Footprints:MAX485_MODULO"
+    },
+    {
+      "ref": "J3",
+      "value": "ENTRADA_5V_LOGICA",
+      "lib": "Connector_Generic:Conn_01x02",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    },
+    {
+      "ref": "J1",
+      "value": "RS485_BUS",
+      "lib": "Connector_Generic:Conn_01x03",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
+    },
+    {
+      "ref": "C1",
+      "value": "100n",
+      "lib": "Device:C",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+    },
+    {
+      "ref": "U2",
+      "value": "PCA9685_Q1",
+      "lib": "SOFIA_Modulos:PCA9685_Modulo_16HC",
+      "footprint": "SOFIA_Footprints:PCA9685_Modulo_16CH"
+    },
+    {
+      "ref": "U1",
+      "value": "ESP32 CP2102",
+      "lib": "ESP32_38Pin_Symbol:ESP32_38Pin_Symbol",
+      "footprint": "SOFIA:ESP32_38Pin"
+    },
+    {
+      "ref": "J2",
+      "value": "ENTRADA_5V_SERVOS",
+      "lib": "Connector_Generic:Conn_01x02",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    },
+    {
+      "ref": "U5",
+      "value": "74LVC1G17",
+      "lib": "74xGxx:74LVC1G17",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5"
+    },
+    {
+      "ref": "U3",
+      "value": "PCA9685_Q2",
+      "lib": "SOFIA_Modulos:PCA9685_Modulo_16HC",
+      "footprint": "SOFIA_Footprints:PCA9685_Modulo_16CH"
+    },
+    {
+      "ref": "R1",
+      "value": "10K",
+      "lib": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+    }
+  ],
+  "footprints_xy": {
+    "J3": {
+      "x": 115.7,
+      "y": 99.4725,
+      "rot": 0.0,
+      "layer": "F.Cu"
+    },
+    "U2": {
+      "x": 152.4,
+      "y": 34.05,
+      "rot": -90.0,
+      "layer": "F.Cu"
+    },
+    "U1": {
+      "x": 106.8,
+      "y": 41.6125,
+      "rot": -90.0,
+      "layer": "F.Cu"
+    },
+    "J1": {
+      "x": 58.9,
+      "y": 88.1,
+      "rot": -90.0,
+      "layer": "F.Cu"
+    },
+    "C1": {
+      "x": 117.5,
+      "y": 66.7,
+      "rot": 180.0,
+      "layer": "F.Cu"
+    },
+    "U3": {
+      "x": 182.3036,
+      "y": 33.714,
+      "rot": -90.0,
+      "layer": "F.Cu"
+    },
+    "R1": {
+      "x": 93.79,
+      "y": 84.8,
+      "rot": 0.0,
+      "layer": "F.Cu"
+    },
+    "U4": {
+      "x": 59.3,
+      "y": 64.4,
+      "rot": 0.0,
+      "layer": "F.Cu"
+    },
+    "U5": {
+      "x": 115.3375,
+      "y": 60.95,
+      "rot": 0.0,
+      "layer": "F.Cu"
+    },
+    "J2": {
+      "x": 103.8,
+      "y": 99.5,
+      "rot": 0.0,
+      "layer": "F.Cu"
+    }
+  },
+  "nets": [
+    {
+      "net": "+3V3",
+      "pads": [
+        "U2.5",
+        "U1.1",
+        "C1.1",
+        "U3.5",
+        "U5.5"
+      ],
+      "segments": 21,
+      "vias": 1,
+      "length_mm": 111.2,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "GND",
+      "pads": [
+        "J3.2",
+        "U2.1",
+        "U2.2",
+        "U1.14",
+        "U1.32",
+        "U1.38",
+        "J1.3",
+        "C1.2",
+        "U3.1",
+        "U3.2",
+        "R1.2",
+        "U4.8",
+        "U5.3",
+        "J2.2"
+      ],
+      "segments": 37,
+      "vias": 0,
+      "length_mm": 285.5,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "RS485_B",
+      "pads": [
+        "J1.2",
+        "U4.6"
+      ],
+      "segments": 6,
+      "vias": 0,
+      "length_mm": 59.5,
+      "widths_mm": [
+        0.5
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "RS485_A",
+      "pads": [
+        "J1.1",
+        "U4.7"
+      ],
+      "segments": 2,
+      "vias": 0,
+      "length_mm": 48.5,
+      "widths_mm": [
+        0.5
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "+5V_SERVOS",
+      "pads": [
+        "U2.6",
+        "U3.6",
+        "J2.1"
+      ],
+      "segments": 6,
+      "vias": 0,
+      "length_mm": 110.4,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "B.Cu"
+      ]
+    },
+    {
+      "net": "+5V_LOGICA",
+      "pads": [
+        "J3.1",
+        "U4.5"
+      ],
+      "segments": 12,
+      "vias": 0,
+      "length_mm": 138.2,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "B.Cu"
+      ]
+    },
+    {
+      "net": "RS485_DIR",
+      "pads": [
+        "U1.9",
+        "R1.1",
+        "U4.2",
+        "U4.3"
+      ],
+      "segments": 18,
+      "vias": 0,
+      "length_mm": 127.4,
+      "widths_mm": [
+        0.5
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "I2C_SDA",
+      "pads": [
+        "U2.4",
+        "U1.33",
+        "U3.4"
+      ],
+      "segments": 9,
+      "vias": 0,
+      "length_mm": 86.9,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "RS485_RX",
+      "pads": [
+        "U1.11",
+        "U5.4"
+      ],
+      "segments": 6,
+      "vias": 1,
+      "length_mm": 57.3,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "RS485_TX",
+      "pads": [
+        "U1.10",
+        "U4.4"
+      ],
+      "segments": 6,
+      "vias": 0,
+      "length_mm": 62.0,
+      "widths_mm": [
+        0.5
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "I2C_SCL",
+      "pads": [
+        "U2.3",
+        "U1.36",
+        "U3.3"
+      ],
+      "segments": 10,
+      "vias": 0,
+      "length_mm": 111.5,
+      "widths_mm": [
+        0.8
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    },
+    {
+      "net": "MAX485_RO",
+      "pads": [
+        "U4.1",
+        "U5.2"
+      ],
+      "segments": 2,
+      "vias": 0,
+      "length_mm": 55.2,
+      "widths_mm": [
+        0.5
+      ],
+      "layers": [
+        "F.Cu"
+      ]
+    }
+  ],
+  "routing_connectivity_components_per_net": {
+    "+3V3": 1,
+    "GND": 1,
+    "RS485_B": 1,
+    "RS485_A": 1,
+    "+5V_SERVOS": 1,
+    "+5V_LOGICA": 1,
+    "RS485_DIR": 1,
+    "I2C_SDA": 1,
+    "RS485_RX": 1,
+    "RS485_TX": 1,
+    "I2C_SCL": 1,
+    "MAX485_RO": 1
+  },
+  "nets_with_split_pads": [],
+  "schematic_vs_pcb": {
+    "pads_compared": 44,
+    "agree": 44,
+    "disagree": [],
+    "schematic_only_connected_pins": []
+  },
+  "esp32_signal_pins": [
+    {
+      "pad": "1",
+      "symbol_pin": "3V3",
+      "net": "+3V3"
+    },
+    {
+      "pad": "9",
+      "symbol_pin": "GPIO25",
+      "net": "RS485_DIR"
+    },
+    {
+      "pad": "10",
+      "symbol_pin": "GPIO26",
+      "net": "RS485_TX"
+    },
+    {
+      "pad": "11",
+      "symbol_pin": "GPIO27",
+      "net": "RS485_RX"
+    },
+    {
+      "pad": "14",
+      "symbol_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "pad": "32",
+      "symbol_pin": "GND",
+      "net": "GND"
+    },
+    {
+      "pad": "33",
+      "symbol_pin": "GPIO21",
+      "net": "I2C_SDA"
+    },
+    {
+      "pad": "36",
+      "symbol_pin": "GPIO22",
+      "net": "I2C_SCL"
+    },
+    {
+      "pad": "38",
+      "symbol_pin": "GND",
+      "net": "GND"
+    }
+  ],
+  "pin_table": [
+    {
+      "ref": "C1",
+      "pin": "1",
+      "name": "~",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C1",
+      "pin": "2",
+      "name": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "J1",
+      "pin": "1",
+      "name": "Pin_1",
+      "net": "RS485_A"
+    },
+    {
+      "ref": "J1",
+      "pin": "2",
+      "name": "Pin_2",
+      "net": "RS485_B"
+    },
+    {
+      "ref": "J1",
+      "pin": "3",
+      "name": "Pin_3",
+      "net": "GND"
+    },
+    {
+      "ref": "J2",
+      "pin": "1",
+      "name": "Pin_1",
+      "net": "+5V_SERVOS"
+    },
+    {
+      "ref": "J2",
+      "pin": "2",
+      "name": "Pin_2",
+      "net": "GND"
+    },
+    {
+      "ref": "J3",
+      "pin": "1",
+      "name": "Pin_1",
+      "net": "+5V_LOGICA"
+    },
+    {
+      "ref": "J3",
+      "pin": "2",
+      "name": "Pin_2",
+      "net": "GND"
+    },
+    {
+      "ref": "R1",
+      "pin": "1",
+      "name": "~",
+      "net": "RS485_DIR"
+    },
+    {
+      "ref": "R1",
+      "pin": "2",
+      "name": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "pin": "1",
+      "name": "3V3",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "pin": "9",
+      "name": "GPIO25",
+      "net": "RS485_DIR"
+    },
+    {
+      "ref": "U1",
+      "pin": "10",
+      "name": "GPIO26",
+      "net": "RS485_TX"
+    },
+    {
+      "ref": "U1",
+      "pin": "11",
+      "name": "GPIO27",
+      "net": "RS485_RX"
+    },
+    {
+      "ref": "U1",
+      "pin": "14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "pin": "32",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "pin": "33",
+      "name": "GPIO21",
+      "net": "I2C_SDA"
+    },
+    {
+      "ref": "U1",
+      "pin": "36",
+      "name": "GPIO22",
+      "net": "I2C_SCL"
+    },
+    {
+      "ref": "U1",
+      "pin": "38",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U2",
+      "pin": "1",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U2",
+      "pin": "2",
+      "name": "OE",
+      "net": "GND"
+    },
+    {
+      "ref": "U2",
+      "pin": "3",
+      "name": "SCL",
+      "net": "I2C_SCL"
+    },
+    {
+      "ref": "U2",
+      "pin": "4",
+      "name": "SDA",
+      "net": "I2C_SDA"
+    },
+    {
+      "ref": "U2",
+      "pin": "5",
+      "name": "VCC",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U2",
+      "pin": "6",
+      "name": "V+",
+      "net": "+5V_SERVOS"
+    },
+    {
+      "ref": "U3",
+      "pin": "1",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U3",
+      "pin": "2",
+      "name": "OE",
+      "net": "GND"
+    },
+    {
+      "ref": "U3",
+      "pin": "3",
+      "name": "SCL",
+      "net": "I2C_SCL"
+    },
+    {
+      "ref": "U3",
+      "pin": "4",
+      "name": "SDA",
+      "net": "I2C_SDA"
+    },
+    {
+      "ref": "U3",
+      "pin": "5",
+      "name": "VCC",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U3",
+      "pin": "6",
+      "name": "V+",
+      "net": "+5V_SERVOS"
+    },
+    {
+      "ref": "U4",
+      "pin": "1",
+      "name": "RO",
+      "net": "MAX485_RO"
+    },
+    {
+      "ref": "U4",
+      "pin": "2",
+      "name": "RE",
+      "net": "RS485_DIR"
+    },
+    {
+      "ref": "U4",
+      "pin": "3",
+      "name": "DE",
+      "net": "RS485_DIR"
+    },
+    {
+      "ref": "U4",
+      "pin": "4",
+      "name": "DI",
+      "net": "RS485_TX"
+    },
+    {
+      "ref": "U4",
+      "pin": "5",
+      "name": "5V",
+      "net": "+5V_LOGICA"
+    },
+    {
+      "ref": "U4",
+      "pin": "6",
+      "name": "B",
+      "net": "RS485_B"
+    },
+    {
+      "ref": "U4",
+      "pin": "7",
+      "name": "A",
+      "net": "RS485_A"
+    },
+    {
+      "ref": "U4",
+      "pin": "8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U5",
+      "pin": "2",
+      "name": "~",
+      "net": "MAX485_RO"
+    },
+    {
+      "ref": "U5",
+      "pin": "3",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U5",
+      "pin": "4",
+      "name": "~",
+      "net": "RS485_RX"
+    },
+    {
+      "ref": "U5",
+      "pin": "5",
+      "name": "VCC",
+      "net": "+3V3"
+    }
+  ],
+  "current_paths": [
+    {
+      "net": "+5V_SERVOS",
+      "frm": "J2.1",
+      "to": "U2.6",
+      "length_mm": 75.6,
+      "width_mm": 0.8,
+      "R_mohm": 46.5
+    },
+    {
+      "net": "+5V_SERVOS",
+      "frm": "J2.1",
+      "to": "U3.6",
+      "length_mm": 108.4,
+      "width_mm": 0.8,
+      "R_mohm": 66.8
+    },
+    {
+      "net": "GND",
+      "frm": "J2.2",
+      "to": "U2.1",
+      "length_mm": 189.2,
+      "width_mm": 0.8,
+      "R_mohm": 116.5
+    },
+    {
+      "net": "GND",
+      "frm": "J2.2",
+      "to": "U3.1",
+      "length_mm": 221.5,
+      "width_mm": 0.8,
+      "R_mohm": 136.4
+    }
+  ],
+  "loop_estimates": {
+    "U2": {
+      "R_loop_mohm": 163.0,
+      "I_at_100mV_A": 0.61,
+      "drop_at_1A_mV": 163.0,
+      "drop_at_4A_mV": 652.0
+    },
+    "U3": {
+      "R_loop_mohm": 203.2,
+      "I_at_100mV_A": 0.49,
+      "drop_at_1A_mV": 203.2,
+      "drop_at_4A_mV": 812.8
+    }
+  },
+  "eq9": {
+    "paper_example_L100_I4_dV0.10_mm": 3.94,
+    "uniform_width_for_U3_loop_at_4A_0p10V_mm": 6.5,
+    "uniform_width_for_U2_loop_at_4A_0p10V_mm": 5.22
+  },
+  "assumptions": {
+    "rho_ohm_m": 1.724e-08,
+    "copper_um": 35.0,
+    "note": "Copper thickness is not defined in the KiCad files; 35 um (1 oz) is an assumption. Path lengths are sums of segment lengths on the shortest segment path (upper-biased at corners). Resistances ignore pads, vias, temperature and the PCA9685 module's own traces."
+  }
+}

@@ -1,0 +1,105 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-16T20:15:01-0600",
+    "kicad_version": "9.0.2",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/1e79d932-01e4-4f44-874a-e9a034788f8f",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the footprint library 'SOFIA'.",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [ESP32_38Pin_Symbol]",
+                            "pos": {
+                                "x": 0.6985,
+                                "y": 0.6731
+                            },
+                            "uuid": "6a6019fc-4f7f-4148-93a5-cbece206acbd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'ESP32_38Pin_Symbol'",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [ESP32_38Pin_Symbol]",
+                            "pos": {
+                                "x": 0.6985,
+                                "y": 0.6731
+                            },
+                            "uuid": "6a6019fc-4f7f-4148-93a5-cbece206acbd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG02 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.6764,
+                                "y": 0.5334
+                            },
+                            "uuid": "bf669e05-1deb-4500-812c-a90c72062593"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG03 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.7018,
+                                "y": 0.4953
+                            },
+                            "uuid": "bb156636-829d-48d1-961a-042f817dd59d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG01 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.8415,
+                                "y": 1.0287
+                            },
+                            "uuid": "4dcd47e7-7241-47ef-8eb3-2630e1323f68"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [Conn_01x02]",
+                            "pos": {
+                                "x": 1.8796,
+                                "y": 0.9779
+                            },
+                            "uuid": "893c2ed4-0152-4f67-a1ae-bd331854f677"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                }
+            ]
+        }
+    ],
+    "source": "SOFIA.kicad_sch"
+}

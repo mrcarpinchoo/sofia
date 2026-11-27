@@ -1,0 +1,142 @@
+{
+ "page": "final_page_before_fix_32deg",
+ "guard": false,
+ "heartWaveMax": 0.6495,
+ "pairs": 34,
+ "cases": [
+  {
+   "filter": "none",
+   "params": {},
+   "maxNormDeg": 20.7846,
+   "maxAbsSumDeg": 29.3686,
+   "minClearanceMm": -33.638,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "ema",
+   "params": {},
+   "maxNormDeg": 10.7669,
+   "maxAbsSumDeg": 15.2143,
+   "minClearanceMm": -1.363,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "mean",
+   "params": {},
+   "maxNormDeg": 20.1156,
+   "maxAbsSumDeg": 28.4254,
+   "minClearanceMm": -32.301,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "median",
+   "params": {},
+   "maxNormDeg": 20.3374,
+   "maxAbsSumDeg": 28.6575,
+   "minClearanceMm": -33.638,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "butter",
+   "params": {},
+   "maxNormDeg": 9.9213,
+   "maxAbsSumDeg": 14.0177,
+   "minClearanceMm": -2.598,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "rate",
+   "params": {},
+   "maxNormDeg": 20.7846,
+   "maxAbsSumDeg": 29.3686,
+   "minClearanceMm": -31.287,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "trapezoid",
+   "params": {},
+   "maxNormDeg": 19.6322,
+   "maxAbsSumDeg": 27.6526,
+   "minClearanceMm": -39.319,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "scurve",
+   "params": {},
+   "maxNormDeg": 16.0114,
+   "maxAbsSumDeg": 18.3707,
+   "minClearanceMm": -11.401,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "spring",
+   "params": {},
+   "maxNormDeg": 11.6809,
+   "maxAbsSumDeg": 16.5062,
+   "minClearanceMm": -6.229,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "pd",
+   "params": {},
+   "maxNormDeg": 11.6809,
+   "maxAbsSumDeg": 16.5062,
+   "minClearanceMm": -6.229,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "spring",
+   "params": {
+    "zeta": 0.2
+   },
+   "maxNormDeg": 34.2975,
+   "maxAbsSumDeg": 48.3654,
+   "minClearanceMm": -69.296,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "pd",
+   "params": {
+    "zeta": 0.5
+   },
+   "maxNormDeg": 18.3747,
+   "maxAbsSumDeg": 25.9642,
+   "minClearanceMm": -31.556,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "butter",
+   "params": {
+    "cutoff": 5
+   },
+   "maxNormDeg": 20.7873,
+   "maxAbsSumDeg": 29.3697,
+   "minClearanceMm": -33.682,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  },
+  {
+   "filter": "rate",
+   "params": {
+    "velocity": 6.283185307179586
+   },
+   "maxNormDeg": 20.7846,
+   "maxAbsSumDeg": 29.3686,
+   "minClearanceMm": -33.638,
+   "entryTimeMaxS": 3.01,
+   "unitsNeverEntered": 0
+  }
+ ]
+}

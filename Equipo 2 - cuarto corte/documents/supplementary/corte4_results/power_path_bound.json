@@ -1,0 +1,67 @@
+{
+ "assumptions": {
+  "rho_ohm_m": 1.724e-08,
+  "copper_um": 35.0,
+  "return_strip_mm": 3.0,
+  "spoke_gap_mm": 0.5,
+  "spoke_width_mm": 0.5,
+  "spokes_per_junction": 1,
+  "excluded": "module headers, terminal contact, solder joints, cables, +5V zones, parallel GND pads"
+ },
+ "paths": {
+  "U2": {
+   "supply_segments_mm": [
+    [
+     26.3,
+     6.2
+    ],
+    [
+     15.3,
+     6.2
+    ],
+    [
+     9.051,
+     6.2
+    ],
+    [
+     7.9,
+     3.0
+    ],
+    [
+     7.142,
+     3.0
+    ]
+   ],
+   "supply_mohm": 6.494,
+   "return_strip_length_mm": 67.65,
+   "return_approach_mm": [
+    2.0,
+    2.01
+   ],
+   "return_mohm": 16.051,
+   "loop_mohm": 22.545,
+   "current_at_0p10V_A": 4.4
+  },
+  "U3": {
+   "supply_segments_mm": [
+    [
+     26.3,
+     6.2
+    ],
+    [
+     19.7,
+     3.0
+    ]
+   ],
+   "supply_mohm": 5.324,
+   "return_strip_length_mm": 40.95,
+   "return_approach_mm": [
+    2.0,
+    2.01
+   ],
+   "return_mohm": 11.667,
+   "loop_mohm": 16.991,
+   "current_at_0p10V_A": 5.9
+  }
+ }
+}

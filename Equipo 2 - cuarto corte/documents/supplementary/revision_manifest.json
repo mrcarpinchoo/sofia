@@ -1,0 +1,27 @@
+{
+  "revision": "Corte 3 (editorial pass)",
+  "paper_pages": 12,
+  "new_figures_script": "analysis/make_figures.py",
+  "current_firmware_present": false,
+  "software_modified": false,
+  "hardware_modified": false,
+  "source_hashes": {
+    "software/SOFIA_Camara_TRACK.html": "a0c2e1292425b2f8a1f8f82e55841d0f9f68d2b6d3d9473ea29baae8ca1b904c",
+    "software/SOFIA_WiFi/PC.html": "be9832cbf85def030ed5378006b06eac5a093d8dc3e0abfd32e673a26268ff41",
+    "software/SOFIA_WiFi/Celular.html": "cf32310807874c16043c13471b15ba230173533c097926e36d326b0da24e89c3",
+    "software/SOFIA_WiFi/puente.py": "a410f362ddb8792e11e1cce28e88fc31623303c095e7c63ff80fdba1433e378b",
+    "hardware/redesign/SOFIA.kicad_pcb": "2c217ff1bbfb631b3da5d7c34de91d746a8354488fc2f8a1435ba1ca37578c82",
+    "hardware/redesign/SOFIA.kicad_sch": "61808dbc489c49dcc20efc1da5ee1e32bc28e89bdf54cc537c41ff74ba11455d"
+  },
+  "validation": {
+    "latex_compiled": true,
+    "unresolved_references": 0,
+    "overfull_boxes": 0,
+    "real_word_overlaps_detected": 0,
+    "visual_review": "all pages reviewed"
+  },
+  "editorial_changes": [
+    "Liz\u00e1rraga spelling unified",
+    "reference dates reformatted"
+  ]
+}

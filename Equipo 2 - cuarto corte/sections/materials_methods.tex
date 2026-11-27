@@ -1,0 +1,94 @@
+\section{Materials and Methods}\label{sec:methods}
+\subsection{Study Design and Evidence Classes}
+The study combines reference-system analysis, software implementation, numerical verification, CAD analysis, and physical integration. \linelabel{ln:evid}We distinguish five evidence classes: numerical calculation; executable software test; CAD/design-rule verification; physical observation reported by the authors; and instrumented physical measurement. Each result in Section~\ref{sec:results} is labeled with its class, so that a software or CAD result is not read as a measurement of shaft position, supply current, or recognition accuracy. Table~\ref{tab:req} lists the acceptance criteria inherited from the earlier design.
+
+\begin{table*}[t]
+\caption{Requirements retained from the earlier design, with their acceptance criteria.}\label{tab:req}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{L{.30in}L{1.15in}X}
+\toprule ID & Function & Acceptance criterion\\\midrule
+R1 & Numerical orientation & Direction error below $10^{-4}$ degrees for reachable synthetic targets; explicit singular and undefined-direction handling.\\
+R2 & Gesture recognition & Five classes, including three dynamic gestures; macro-F1 $\ge0.90$ with one, two, and three people; no more than one false activation per minute.\\
+R3 & Persistent expression & Heart persists for 10 s after the triggering pose disappears; a confirmed alternative or Stop changes state without repeated phase resets.\\
+R4 & Responsiveness & Display $\ge20$ frames/s; confirmed-event-to-controller-ACK p95 $\le250$ ms; perception and mechanical delays separately identified.\\
+R5 & Motion constraints & Calibrated bounds, command slew $\le90^\circ$/s, and at least 2 mm modeled and measured clearance, including transitions.\\
+R6 & Logic and power & Compatible 3.3 V logic and nominal 5 V actuator rail; current below the weakest derated conductor, connector, and supply rating.\\
+R7 & Communication loss & Missing valid command/heartbeat for 500 ms produces Hold; invalid and stale commands rejected; deliberate recovery.\\
+R8 & Physical accuracy & Measured steady direction error $\le5^\circ$ over a calibrated target grid, with hysteresis and worst-case error recorded.\\
+R9 & Reproducibility & Version, configuration, units, timestamps, raw data, analysis, and verdict recorded for each test.\\
+R10 & Mobile delivery & At 10 commands/s, controller-ACK round-trip p95 $\le250$ ms and $\ge99\%$ of valid sequences applied within 500 ms.\\
+R11 & Compatibility & R10 at indoor separations of 1, 3, and 5 m; connect, command, Stop, and reconnect on Android/Chrome and iOS/Safari.\\
+R12 & Control ownership & Exclusive motion authority, priority Stop/fault handling, and no stale commands or automatic restart after communication loss.\\
+R13 & Power redesign & Matched-load reduction of voltage drop and steady temperature rise exceeding uncertainty; provisional limits 0.10 V loop drop and $10^\circ$C rise.\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Materials and Component Selection}
+The controller is a classic ESP32 development board with a CP2102 USB interface and two PCA9685 modules. The two drivers have enough channels for the sixteen-unit panel; the current interface assigns four channels per driver, with first-axis commands on one driver and second-axis commands on the other. The phone connects to the ESP32's own Wi-Fi access point.
+
+Table~\ref{tab:bom}\linelabel{ln:bom} lists the eight-servo assembly. Silicon vendors are given where the IC is identified; the breakout modules and servos are generic marketplace parts whose seller was not recorded at purchase, so the table names the part type and the specification used for design instead of a board maker.
+
+\begin{table}[t]
+\caption{Bill of materials for the eight-servo configuration.}\label{tab:bom}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{L{.78in}cX}
+\toprule Item & Qty. & Description; manufacturer or source\\\midrule
+ESP32 DevKit & 1 & Classic 38-pin board, CP2102 USB; Espressif ESP32 module \cite{esp32classic}, generic carrier\\
+PCA9685 module & 2 & 16-channel 12-bit PWM, separate logic and V+ rails; NXP IC \cite{pca9685}, generic module\\
+MG90S servo & 8 & Metal-gear micro servo, 32 for the panel; generic MG90S, design values from \cite{mg90s,mg90sds}\\
+Terminal J2 & 1 & Two-position 5.00 mm screw terminal (Phoenix MKDS-1,5-2 footprint)\\
+Distribution PCB & 1 & Revised two-layer board; authors' KiCad design, ITESO\\
+DC supply & 1 & Adjustable regulated bench source, set to 5 V\\
+Host, camera, phone & 1 each & Perception and USB host; RGB camera; mobile browser\\
+Mechanics, wiring & Set & Frame, platforms, brackets, horns, conductors, fasteners\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The PCA9685 logic accepts 2.3--5.5 V, so a 3.3 V VCC and I$^2$C pull-up domain are used \cite{pca9685}; the classic ESP32 module operates at 3.0--3.6 V \cite{esp32classic}. \linelabel{ln:hedge1}The USB-powered development board supplies the logic domain, an external 5 V source supplies V+ on the driver modules, and all domains share ground.
+
+The MG90S is specified at 1.8 kgf$\cdot$cm stall torque (0.1765 N$\cdot$m) and 0.10 s per $60^\circ$ at 4.8 V \cite{mg90s}. At 50 Hz, one 12-bit PCA9685 count corresponds to approximately 4.88 $\mu$s; with the nominal 25 MHz oscillator, a prescaler of 121 gives approximately 50.03 Hz \cite{pca9685}.
+
+\subsection{Power Budget and Electrical Model}\label{sec:power}
+A\linelabel{ln:budget} distributor datasheet for the MG90S gives 10 mA idle, 100--250 mA while moving, and 700 mA at stall over its 4.8--6 V range \cite{mg90sds}. We therefore budget 0.25 A per moving servo, which gives 2.0 A for eight servos and 8.0 A for the 32-servo panel, and 0.7 A per stalled servo for the multi-stall cases of Section~\ref{sec:elec}. At 5 V, the eight-servo moving budget is 10 W, excluding the separately powered host and logic.
+
+For a uniform conductor, the first-order resistance and loop drop are
+\begin{equation}
+R_k=\rho\frac{L_k}{w_k t},\qquad \Delta V=I(R_++R_-),\label{eq:drop}
+\end{equation}
+where $\rho=1.724\times10^{-8}$ $\Omega$ m is the copper resistivity, $L_k$ the length, $w_k$ the width, and $t=35$ $\mu$m (1 oz/ft$^2$) the copper thickness. Serial segments add, $R_+=\sum_k R_k$.
+
+For\linelabel{ln:boundm} the revised board, we bound the copper resistance from above instead of estimating it. By Rayleigh's monotonicity principle, removing conductor material cannot lower the resistance between two terminals. The supply bound $R_+$ therefore counts only the drawn track segments from J2 to the V+ pad of each driver, in series, and ignores the copper zones. The return bound $R_-$ replaces the ground pour with a 3 mm strip that lies entirely inside the filled copper, found as the shortest such path on a 0.1 mm raster of the KiCad fill. At each end, the strip reaches the pad through a 0.5 mm wide approach and one thermal spoke (0.5 mm gap, 0.5 mm bridge), although the pads have more spokes and a second GND pin. Module headers, the terminal contact, and cables are outside both bounds and are covered by the loop measurement of Section~\ref{sec:evalplan}. The analysis script is archived with the CAD.
+
+\subsection{Kinematic Convention and Geometry}\label{sec:geometry}
+We\linelabel{ln:kin} use a serial-axis convention with frames $o_0\prec o_1\prec o_2\prec o_3$ and rotation $\mathbf R_{1,2}=\mathbf R_x(q_1)\mathbf R_y(q_2)$. For unit $i$, $\mathbf b_i$ is its base position, $\mathbf R_i$ its fixed mounting rotation, $h=60$ mm the base-to-pivot offset, and $L=100$ mm the pivot-to-platform-center length. With $\mathbf e_z=[0,0,1]^T$, the pivot and platform center are
+\begin{align}
+\mathbf o_{2i}&=\mathbf b_i+\mathbf R_i h\mathbf e_z,\nonumber\\
+\mathbf o_{3i}&=\mathbf o_{2i}+\mathbf R_i\mathbf R_x(q_{1i})\mathbf R_y(q_{2i})L\mathbf e_z.\label{eq:fk}
+\end{align}
+For a target $\mathbf p$, the local unit direction is
+\begin{equation}
+\mathbf u_i=\mathbf R_i^T\frac{\mathbf p-\mathbf o_{2i}}{\|\mathbf p-\mathbf o_{2i}\|}=[u_x,u_y,u_z]^T,\label{eq:direction}
+\end{equation}
+and the primary inverse solution is
+\begin{equation}
+q_{2i}=\arcsin(\operatorname{sat}_{[-1,1]}u_x),\qquad
+q_{1i}=\operatorname{atan2}(-u_y,u_z).\label{eq:ik}
+\end{equation}
+The alternative branch is $(q_1+\pi,\pi-q_2)$, wrapped to $[-\pi,\pi)$. Feasible candidates are compared by squared distance from the previous configuration within the bounded joint interval, without a fictitious wrap-around of the positional servos. If no branch is feasible, the interface clips to the bounds or holds, according to its configured policy. A target at the pivot has undefined direction and retains the previous angles; for $\sqrt{u_y^2+u_z^2}<10^{-8}$, $q_1$ is retained. The simulated joint interval is $\pm90^\circ$; physical commands use the narrower interface interval of Section~\ref{sec:controller}.
+
+The lattice has rows $(3,4,5,4)$ with pitch $d=135$ mm and centroid-centered coordinates
+\begin{equation}
+x_{rj}=d\left(j-\frac{n_r-1}{2}\right),\qquad
+ y_r=\left(\frac{26}{16}-r\right)\frac{\sqrt3 d}{2},\label{eq:lattice}
+\end{equation}
+where $r=0,\ldots,3$ and $j=0,\ldots,n_r-1$; units are numbered left to right, top to bottom (Fig.~\ref{fig:geometry}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/geometry.pdf}
+\caption{Modeled lattice at 135 mm pitch and serial pointing geometry. Hexagons are illustrative.}\label{fig:geometry}
+\end{figure}
+
+\subsection{Evaluation Procedures}\label{sec:evalplan}
+Direction error compares reconstructed and target unit vectors. Software filter tests use known input sequences and sample periods. The Heart check runs the page's own kinematics, filter, and pattern code in Node.js for the ten browser filters at their defaults and four adverse settings, switching to Heart at four instants of the default trajectory and recording the joint envelope and the modeled clearance between the 34 neighbor pairs. CAD checks report the rule set, tool version, connection status, and warnings.
+
+Mobile\linelabel{ln:protocol} timing separates command submission, controller acknowledgment, and mechanical response. The phone page measures the round trip from each command to the ESP32 reply on the phone clock and displays the p95 of the last 100 commands. The physical protocol records this value after 100 streamed commands at 1, 3, and 5 m, plus deliberate Wi-Fi and USB interruptions during streaming. Electrical tests measure the voltage between the supply terminal and each PCA9685 V+ pin with 2, 4, and 8 servos under the same load on both boards.

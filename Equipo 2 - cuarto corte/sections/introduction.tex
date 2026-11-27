@@ -1,0 +1,54 @@
+\section{Introduction}\label{sec:intro}
+\IEEEPARstart{I}{nteractive} kinetic surfaces turn digital information into physical motion, which makes them useful for expressive installations and for teaching the connection between perception, geometry, electronics, and control. A convincing response must remain interpretable when camera observations fluctuate, several people appear, or an actuator cannot follow the requested motion; it must also respect the electrical and mechanical limits of the hardware.
+
+SOFIA\linelabel{ln:dossier} is a honeycomb of sixteen hexagonal units, each with two rotational degrees of freedom driven by two MG90S servos. The reference design uses an ESP32-C3, two PCA9685 PWM drivers for the 32 servos, and RS-485/Modbus for expansion \cite{dossier}. Our prototype keeps the two-driver topology but uses a classic ESP32 over USB, and the revised board omits RS-485. Here, a \emph{unit} is one two-axis mechanism and the \emph{panel} is the sixteen-unit assembly.
+
+The problem addressed is to add portable operator control without conflicting with the existing vision mode, while distributing actuator current through adequately sized power paths. The differentiator combines a smartphone web interface with a redesign of the printed circuit board (PCB) power paths. \linelabel{ln:rq}The guiding question is: \emph{Can a browser-based mobile interface command SOFIA with a 95th-percentile command-to-acknowledgment latency no greater than 250~ms while vision processing remains active, and can redesigned power paths reduce voltage drop and temperature rise under matched loads?}
+
+The\linelabel{ln:obj} objectives are to implement mobile/vision arbitration and communication, redesign the power-distribution paths, and evaluate command delivery and electrical performance against explicit criteria. RQ1 asks whether the mobile mode meets its latency, execution-rate, distance, and compatibility criteria. RQ2 asks whether the redesigned board reduces voltage drop and conductor temperature rise relative to the original board under identical loads. RQ3 asks whether mode changes preserve bounded commands and fault priority. Vision tracking and the five-gesture vocabulary are supporting functions of the reference design; gesture novelty is not the differentiator.
+
+\subsection{Reference System and Functional Decomposition}
+The reference information path runs from camera and user input to a PC, from the PC to a master controller, and from the controller to local PWM generation for the servos \cite{dossier}. Table~\ref{tab:func} translates this architecture into functions, interfaces, and stakeholder needs. The geometric model directs the output-link axis of each unit toward a target; it does not give the panel arbitrary three-axis orientation.
+
+In\linelabel{ln:prior} our first-milestone study, a MATLAB model of staggered rows of 3, 4, 5, and 4 units at 120~mm pitch and joint interval $[-90^\circ,90^\circ]$ reproduced target directions with a maximum error near $1.71\times10^{-6}$ degrees over 50 samples and sixteen units. Our component assessment of the same milestone identified servo current, torque margin, and pulse endpoints as open design inputs, which Sections~\ref{sec:power} and \ref{sec:pcb} now address.
+
+\begin{table}[t]
+\caption{Functional decomposition and stakeholder needs.}\label{tab:func}
+\centering\footnotesize
+\begin{tabular}{L{0.85in}L{1.1in}L{1.0in}}
+\toprule Subsystem & Function and interface & Stakeholder need\\\midrule
+Perception & Camera frames to person/hand landmarks & Visitors: understandable interaction\\
+Interaction & Landmarks to selected person, gesture, and mode & Operator: visible state and stop control\\
+Motion & Target or pattern to 32 angle references & Students: explainable geometry and limits\\
+Embedded control & Commands to calibrated PWM; local watchdog & Integrators: deterministic response\\
+Mechanics/power & Servos to panel orientation; separate supply paths & Maintainers: accessible, protected hardware\\
+Evidence & Events and settings to time-stamped records & Instructors: reproducible decisions and tests\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Related Work and Technological Benchmark}
+Follmer et al.\ show with the 900-pin inFORM shape display that distributed actuation supports expressive interaction \cite{inform}, although its translating pins differ from SOFIA's rotating hexagons. Zhang et al.\ estimate hand landmarks from an RGB camera \cite{mphands}, and Cao et al.\ associate the body poses of several people in OpenPose \cite{openpose}; neither defines a gesture vocabulary or actuator commands, which SOFIA must specify itself.
+
+For motion modeling, Liz\'arraga et al.\ study inverse kinematics and angular continuity in hexapod locomotion \cite{hexapod}, which motivates explicit branch and singularity handling. Their planar-workspace study \cite{workspace} and the parallelogram framework of Luque-Vega et al.\ \cite{parallelogram} separate admissible geometry from joint-angle limits; SOFIA adopts this distinction for neighbor clearance, with constraints rederived for its spatial panels.
+
+In browser-based robot control, Rajapaksha et al.\ use a web interface and a ROS bridge to control multiple robots in Gazebo and evaluate their start and stop response \cite{webrobots}. Their separation of command interpretation, communication, and execution motivates separate timing boundaries for SOFIA, whose implementation uses a USB link from the PC and a direct WebSocket link from the phone to the controller instead of ROS. Table~\ref{tab:lit} summarizes these sources.
+
+\begin{table*}[t]
+\caption{Literature and reference-system comparison.}\label{tab:lit}
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{L{1.1in}XXX}
+\toprule Source/system & Method and quantitative anchor & Useful evidence for SOFIA & Boundary of applicability\\\midrule
+SOFIA reference design \cite{dossier} & 16 two-axis units; 32 PWM outputs; analytical target tracking & Known topology and forward/inverse model & Gesture accuracy, physical clearance, and power margin to be established\\
+inFORM \cite{inform} & 900 translating pins; depth-camera interaction & Precedent for coordinated physical displays & Different mechanism, sensing, and task\\
+MediaPipe Hands \cite{mphands} & Palm detector and 21-point hand model & Observations for rule-based hand gestures & No gesture vocabulary or motion controller\\
+OpenPose \cite{openpose} & Bottom-up multi-person pose association & Alternative for crowded body-pose scenes & Speed and hand quality need local evaluation\\
+Kinematic/workspace studies \cite{hexapod,workspace,parallelogram} & Angle handling; geometry-dependent feasible regions & Branches, singularities, and collisions checked separately & Different chains; constraints rederived\\
+Web robot control \cite{webrobots} & Central web interface; ROS bridge; Gazebo start/stop response & Separation of command and robot response & Different plant and timing boundaries\\
+This work & Desktop/mobile software; revised PCB; four servo pairs & Requirements R10--R13 define the criteria & Mobile timing and measured drop open\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Selected Opportunity and Contributions}
+The reference analysis identifies opportunities in portable control, visibility of interaction state, actuator-power distribution, and traceable calibration. A smartphone interface gives an operator bounded commands while the PC continues visual processing, and the servo current budget motivates sizing both supply and return conductors.
+
+Our contributions are (i) PC and phone command paths whose stream ownership is arbitrated in the controller, (ii) independent command addressing for up to sixteen two-axis units, four of them connected and calibrated, (iii) a revised PCB distribution topology with a conservative resistance bound, and (iv) a clearance-limited Heart pattern applied in code and checked after filtering. We distinguish the sixteen simulated units, the eight servos operated on the bench, and the eventual thirty-two-servo panel throughout the article.

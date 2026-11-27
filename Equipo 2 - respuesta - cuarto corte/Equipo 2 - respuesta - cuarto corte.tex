@@ -1,0 +1,126 @@
+\documentclass{LabDSTresponse}
+\LabDSTpaper{../Equipo 2 - cuarto corte/Equipo 2 - cuarto corte}
+\LabDSTtitle{Browser-Based Supervisory Control and Power-Distribution Redesign for SOFIA}
+\LabDSTteam{Team 2}
+\LabDSTcut{Fourth Cut (Final Version)}
+\begin{document}
+\LabDSTmaketitle
+
+\section*{Acknowledgements}
+We thank the reviewers for their evaluation of the third-cut manuscript. The responses below follow the twelve keys of the review report (R1.1--R4.4) in their order, with each comment copied verbatim. Line, section, table, figure, and equation numbers refer to the final manuscript that accompanies this letter and are generated from its labels.
+
+\textbf{Main changes.} (i) The article compiles to 10 pages, and the repeated disclaimers were removed; the evidence distinction remains at \rln{ln:evid} and in Section~\rref{sec:limits}. (ii) The final controller firmware, flashed on the bench, is archived with the phone page it serves, and Sections~\rref{sec:controller} and \rref{sec:phone} describe it as built: the phone now connects directly to the ESP32, the firmware arbitrates which source streams, and the per-servo calibration of the four connected units is stored on the controller (Table~\rref{tab:cal}). (iii) The Heart amplitude of 3$^\circ$ is applied in the code with a post-filter envelope and verified in simulation (Table~\rref{tab:heartsim}). (iv) The revised board has a conservative copper resistance bound and a sourced current budget (Table~\rref{tab:drop}). (v) An integration-increments table was added (Table~\rref{tab:incr}). The physical measurements requested in R4.1 and R4.4 are not yet part of the manuscript, and R3.3 depends on purchase records that were not kept; these are marked P or N below.
+
+\section*{Responses}
+
+\LabDSTcomment{R1.1}{Todo el artículo [A-12, C3-PAG] (m)}
+{El PDF tiene 12 páginas; el máximo es 10. En este corte se señala sin descuento.\par
+Por qué: El artículo final debe respetar la extensión de la plantilla [REQ].\par
+Sugerencia: Para el Corte 4, recuperen dos páginas: la Tabla I y la Tabla II se pueden fusionar, el BOM (Tabla IV) puede ir a ancho de columna, y muchos párrafos terminan con una aclaración que repite la anterior (R2.1).}
+{A}
+{The compiled article now has 10 pages, including references and closing sections. The BOM (Table~\rref{tab:bom}, \rln{ln:bom}) is now a column-width table, and the repeated closing clarifications were removed throughout Sections~\rref{sec:intro}--\rref{sec:conclusions} (see R2.1); the section sources went from 7911 to 7103 words while adding the new results of R3.1, R3.2, R4.2, and R4.3, and two small tables were folded into the text and Table~\rref{tab:heartsim}. Tables~\rref{tab:func} and \rref{tab:lit} were kept separate because they serve different purposes (functional decomposition and literature comparison) and the page limit was met without merging them.}
+
+\LabDSTcomment{R1.2}{Carta de respuesta [V-01, V-02, V-03, V-06] (m)}
+{La carta no sigue el formato:
+\begin{itemize}[nosep]
+\item responde 19 claves propias en lugar de las 14 del reporte (R1.1–R4.4);
+\item el comentario del revisor dice “[PASTE VERBATIM: \dots]”;
+\item se entregó solo el PDF, sin el .tex con la clase LabDSTresponse;
+\item los números de línea están escritos a mano.
+\end{itemize}
+Por qué: La carta permite verificar clave por clave lo que cambió; si no se usan las claves del reporte, la verificación depende de adivinar a qué observación responde cada párrafo [RESP].\par
+Sugerencia: En el Corte 4, usen la clase LabDSTresponse con un \texttt{\textbackslash LabDSTcomment} por cada clave de este reporte, en el mismo orden, con el comentario copiado textual y las ubicaciones con \texttt{\textbackslash rln}.}
+{A}
+{This letter answers exactly the keys of the report, R1.1--R4.4, in the same order, with one \texttt{\textbackslash LabDSTcomment} per key and each comment copied verbatim. All locations are written with \texttt{\textbackslash rln}, \texttt{\textbackslash rlns}, or label references that are read from the article's \texttt{.aux} file, so they match the compiled PDF. The letter is delivered as the folder ``Equipo 2 - respuesta - cuarto corte'', a sibling of the article folder, with its \texttt{.tex} source and a separate PDF. The course class file was not part of our template package, so the folder includes a \texttt{LabDSTresponse.cls} that provides these commands; replacing it with the course file does not change the content.}
+
+\LabDSTcomment{R2.1}{Línea 202; Línea 498; Línea 504; Secciones II–V [D-06, D-03] (m)}
+{El texto pasó del extremo de la auditoría al extremo de la aclaración. Hay más de 80 frases del tipo “does not establish”, “is not a”, “cannot” o “rather than”, y casi cada párrafo termina con una. Por ejemplo:
+\begin{itemize}[nosep]
+\item “These are logic specifications, not servo-rail specifications” (Línea 202);
+\item “These results establish numerical consistency [\dots], not physical accuracy or a new execution of every current interface path” (Línea 498).
+\end{itemize}
+Por qué: Declarar los límites es correcto, pero repetirlos en cada párrafo diluye el resultado y ocupa espacio (R1.1). Los límites se dicen una vez, en su lugar [ENT].\par
+Sugerencia: Dejen la distinción de evidencia en Línea 163 y en Limitations, y quiten las aclaraciones repetidas del resto. Una regla útil: si la frase solo dice lo que el resultado no es, y eso ya se dijo, se elimina.}
+{A}
+{We applied the suggested rule to every section. The two quoted sentences were deleted (now \rln{ln:hedge1} and \rln{ln:hedge2}), and the matches of ``does not establish'', ``is not a'', ``cannot'', ``rather than'', ``not equivalent'', ``does not'', and ``do not'' fell from 94 to 13. The evidence distinction is stated once in Methods (\rln{ln:evid}), and the limits are collected in the new subsection Limitations and Threats to Validity (Section~\rref{sec:limits}, \rln{ln:limits}). Results now label each paragraph with its evidence class (e.g., \rln{ln:hedge2}, \rln{ln:arch}) instead of repeating a disclaimer.}
+
+\LabDSTcomment{R2.2}{Línea 776; Línea 798 [O-01, O-04, C3-GEN] (m)}
+{Las partes generales están incompletas: las contribuciones de los profesores “are pending confirmation” y la declaración de conflictos de interés no se hizo (“we therefore do not assert a collective absence of conflicts”).\par
+Por qué: Este corte pide las partes generales completas [REQ].\par
+Sugerencia: Escriban las contribuciones de los profesores (p. ej. “J. A. L., G. B., L. E. G.-J. and L. F. L.-V. supervised the project and reviewed the manuscript”) y la declaración estándar: “The authors declare no conflicts of interest.”}
+{A}
+{The Author Contributions now state that J. A. L., G. B., L. E. G.-J., and L. F. L.-V. supervised the project and reviewed the manuscript (\rln{ln:ac}), and the Conflicts of Interest section reads ``The authors declare no conflicts of interest'' (\rln{ln:coi}). The Data Availability statement was also completed (\rln{ln:da}).}
+
+\LabDSTcomment{R2.3}{Línea 37; Línea 224; Referencias [G-09, D-04] (m)}
+{Seis de las 18 referencias citadas son documentos internos del curso (dossier, brief, dlab, assign1, components, kinnotes), y el artículo se apoya en “the technical dossier” para describir el sistema. Además, en Línea 224: “We estimate 1.8 A for eight servos and scales this estimate” (concordancia).\par
+Por qué: Un lector externo no puede consultar los documentos internos; el artículo debe sostenerse por sí mismo [ENT].\par
+Sugerencia: Describan SOFIA con sus propios datos y dejen una sola referencia al documento del proyecto. Corrijan “scales” por “scale”.}
+{A}
+{SOFIA is now described with its own data (sixteen two-axis units, MG90S servos, two PCA9685 drivers, our ESP32/USB variant; \rln{ln:dossier}), and the SOFIA reference design is the only project document cited. The citations of brief, dlab, assign1, components, and kinnotes were removed: our first-milestone results are reported directly (\rln{ln:prior}), and the kinematic convention is defined by Eqs.~(\rref{eq:fk})--(\rref{eq:ik}) without an internal reference (\rln{ln:kin}). The bibliography now contains only the 14 cited entries. The sentence with ``scales'' was rewritten when the current budget was sourced (\rln{ln:budget}; see R3.2).}
+
+\LabDSTcomment{R3.1}{Línea 371; Línea 375; Ec. (8) [A-08, S-13, H-07] (m)}
+{El controlador es la pieza que recibe el comando TRACK4, limita la velocidad, aplica el timeout de 500 ms y valida los comandos. Pero “We have not yet archived the current firmware source and build record”. Las afirmaciones de Línea 375 se apoyan en observaciones del equipo, y el único .ino entregado es el del segundo corte, de un solo par de servos.\par
+Por qué: Sin el código del controlador, la limitación de velocidad y el manejo de fallas no se pueden revisar ni reproducir [REQ].\par
+Sugerencia: Entreguen el .ino actual en algorithms/ con su versión (o commit). Es un archivo que ya existe, porque el sistema funciona en el banco.}
+{A}
+{The final firmware, flashed on the bench ESP32, is delivered in \texttt{algorithms/firmware/SOFIA\_Tracking/} together with the phone page it serves, byte-identical to the team's final package of 2026-11-17, with SHA-256 hashes, build settings, and a behavior summary in \texttt{algorithms/firmware/VERSION.md}; the earlier four-unit version (commit \texttt{a3be33a}) is kept in \texttt{documents/history/}. Section~\rref{sec:controller} now describes this build (\rlns{ln:fw}{ln:fw-claim}): atomic validation of each frame of $2N$ angles, $\pm20^\circ$ limits ($\pm45^\circ$ with calibrated limits), pulse clamping to 800--2100~$\mu$s and to the calibrated limits, the 500 ms hold with \texttt{EVENT TRACK\_TIMEOUT HOLD}, staggered ARM, 150$^\circ$/s profiles for MOVE, MOVEUNIT, and CIRCLE, and a 150$^\circ$/s firmware limit for phone streams. Reviewing the source showed that USB streams are applied without a firmware rate limit, so the former claim of controller-side limiting at 90$^\circ$/s was corrected: \req{eq:slew} is enforced by the rate-limiting conditioner of the desktop or phone page (default 90$^\circ$/s), and the text and Table~\rref{tab:status} (R5) state that this holds only when that conditioner is selected. The calibration stored by the firmware is reported in Table~\rref{tab:cal} (\rln{ln:cal}).}
+
+\LabDSTcomment{R3.2}{Línea 539; Línea 224; Tabla VIII (R13) [H-08, L-10] (m)}
+{Para el tablero original se calculan 0.163 y 0.203 Ω, pero para el nuevo no se estima ninguna resistencia: “no new loop resistance or percentage improvement is assigned”. Además, la demanda de 1.8 A para ocho servos no tiene fuente. Con la corriente de bloqueo típica de un MG90S (del orden de 0.7–0.9 A), ocho servos bloqueados demandarían varias veces ese valor.\par
+Por qué: Sin una predicción para el tablero nuevo, la prueba de R13 no tiene contra qué compararse, y el diseño no muestra que cumple 0.10 V [ENT].\par
+Sugerencia: Calculen una cota superior conservadora para las rutas nuevas: los segmentos de 3 mm en serie, sin contar las zonas. Comparen con el 0.10 V a la corriente de diseño. Den una fuente a la demanda (hoja de datos o medición del banco con la fuente que ya usan) y calculen también el caso de varios servos bloqueados.}
+{A}
+{The current demand is now sourced from the AZ-Delivery MG90S datasheet (10 mA idle, 100--250 mA moving, 700 mA stall), giving 2.0 A for eight moving servos (\rln{ln:budget}). Methods describes a conservative bound (\rln{ln:boundm}): the supply counts only the track segments in series, without zones, and the return replaces the ground pour with a 3 mm strip that fits inside it, plus single thermal spokes. Results give the bound per path (\rln{ln:newR}): 22.5 m$\Omega$ to U2 and 17.0 m$\Omega$ to U3, against 0.163 and 0.203 $\Omega$ for the original board. Table~\rref{tab:drop} compares the drop with 0.10 V for idle, moving, two, four, and eight stalled servos: the limit is reached above 4.4 A, so up to five simultaneous stalls (three at 0.9 A per stall) stay within it. The script \texttt{algorithms/analysis/power\_path\_bound.py} reproduces the values from the KiCad file.}
+
+\LabDSTcomment{R3.3}{Tabla IV; Línea 190 [I-04] (m)}
+{El BOM cumple la forma, pero casi todos los campos dicen “unverified”, “unidentified” o “unrecorded”, incluso para el equipo del laboratorio (“models to inventory”).\par
+Por qué: Los componentes están en sus manos; el fabricante del módulo y el modelo de la fuente se pueden leer en la etiqueta o en el pedido [REQ].\par
+Sugerencia: Revisen las etiquetas y los pedidos y llenen los campos, aunque sea con el vendedor de AliExpress y la liga del pedido. Usen “unverified” solo cuando de verdad no haya forma de saberlo.}
+{P}
+{Table~\rref{tab:bom} (\rln{ln:bom}) was rewritten without ``unverified'', ``unidentified'', or ``unrecorded'' fields. Each row now gives the part type, the silicon vendor where the IC is identified (Espressif, NXP), the specification used for design (Tower Pro and the MG90S datasheet), the terminal footprint, and the board design. The modules and servos are generic marketplace parts whose seller and order link were not kept at purchase, so the final version does not include them; the text states this once (\rln{ln:bom}).}
+
+\LabDSTcomment{R4.1}{Sección IV; Línea 558; Tabla VIII [T-02, T-03, T-04, T-10, X-01] (M)}
+{Al cierre de Build \& Validate no hay ninguna medición física. Los resultados son:
+\begin{itemize}[nosep]
+\item una prueba numérica archivada del primer corte (1.21 $\times$ 10$^{-6}$ grados);
+\item una prueba de filtros archivada;
+\item una cota analítica;
+\item el DRC.
+\end{itemize}
+La parte física (Línea 558) son observaciones del equipo, sin foto, video, registro ni conteos. Ocho de los 13 requisitos son Not measured o Not demonstrated, incluidos los dos del diferenciador (R10 y R13).\par
+Por qué: El corte pide pruebas funcionales, de desempeño y de límite con evidencia. Un sistema que ya mueve ocho servos con la interfaz móvil puede medirse hoy con lo que tienen [REQ].\par
+Sugerencia: Con el prototipo actual, sin esperar la PCB:
+\begin{itemize}[nosep]
+\item funcional: foto y video del banco con la interfaz móvil moviendo los cuatro pares;
+\item desempeño: 100 comandos desde el teléfono con número de secuencia y el tiempo de ida y vuelta hasta la respuesta del ESP32 (lo puede registrar la propia pasarela), con p95;
+\item límite: la misma prueba a 1, 3 y 5 m, y qué pasa al cortar el Wi-Fi o el USB.
+\end{itemize}
+Con eso responden RQ1 y cierran R10–R12 en el Corte 4.}
+{P}
+{The final version adds the calibration of the four connected units, measured on the bench and stored by the flashed firmware (Table~\rref{tab:cal}, \rln{ln:cal}), and two software results that test the executable system: the Heart simulation after filtering (Table~\rref{tab:heartsim}, \rln{ln:heartsim}) and the copper bound of the revised board (Table~\rref{tab:drop}). In the final system the phone talks directly to the ESP32, and the phone page measures the round trip from each command to the ESP32 reply and displays the p95 of the last 100 commands (\rln{ln:phone}); Methods defines the series at 1, 3, and 5 m and the Wi-Fi and USB interruptions with this measurement (\rln{ln:protocol}). The photo and video, the recorded p95 values, and the interruption results are not reported in this version. Section~\rref{sec:limits} and Table~\rref{tab:status} state this, and R10--R12 remain Not measured or Partial.}
+
+\LabDSTcomment{R4.2}{Línea 464; Línea 644; Tabla VII [T-04, U-05] (m)}
+{La corrección del Heart está calculada, pero no aplicada: el HTML sigue con 32$^\circ$. Además, 3$^\circ$ es una amplitud que un visitante difícilmente percibe, y la discusión lo trata solo como “a design tradeoff”.\par
+Por qué: Una falla detectada y corregida en papel, pero no en el sistema, sigue siendo una falla del prototipo [REQ].\par
+Sugerencia: Cambien la amplitud en el código (es una línea), verifiquen en el simulador que se respeta tras el filtrado y discutan si el patrón sigue siendo expresivo. Si no lo es, propongan otra forma de expresarlo (p. ej. desfase entre anillos en lugar de amplitud).}
+{A}
+{The desktop page (\texttt{SOFIA\_Camara\_TRACK.html}) now uses \texttt{HEART\_AMPLITUDE\_DEG = 3}; the phone page has no Heart pattern. Because overshooting conditioners can exceed the reference, the page also bounds each joint to $|q_j|\le A/\sqrt2$ after filtering once a unit has entered that box (\rln{ln:heartcode}), which guarantees the $|q_1|+|q_2|\le\sqrt2A$ assumption of \req{eq:heartbound}. The page's own code was run for 14 conditioner settings (\rln{ln:heartsim}, Table~\rref{tab:heartsim}): the envelope held in all of them, with a minimum modeled clearance of 11.37 mm, whereas the previous 32$^\circ$ setting gave negative clearances. Results quantify expressiveness (\rln{ln:express}), and the Discussion (\rln{ln:tradeoff}) proposes two alternatives: the tighter bound implied by the box admits 4.81$^\circ$, and a common-direction tilt with a phase offset between rings keeps the angle between neighbors below 9.62$^\circ$ even for large tilts.}
+
+\LabDSTcomment{R4.3}{Línea 784; Línea 707 [A-08, A-09] (m)}
+{Después de tres cortes no hay repositorio público (“we have not yet created a public repository”) ni bitácora de integración con fechas. La integración por incrementos no está documentada: no hay una tabla de qué se integró, cuándo y con qué prueba.\par
+Por qué: La autoría, la versión y el respaldo en la bitácora son requisitos transversales del corte [REQ].\par
+Sugerencia: Creen el repositorio en GitHub con el código, el firmware, la CAD y los datos, y un tag para el Corte 4. Agreguen al artículo una tabla de incrementos (fecha, qué se integró, prueba, resultado, commit).}
+{A}
+{Table~\rref{tab:incr} (\rln{ln:incr}) lists the integration increments with date, increment, test, result, and version or commit, including the replacement of the PC-hosted gateway by the direct phone link of the final firmware. The repository contains the article, software, firmware, CAD, analysis scripts, and results, with the tag \texttt{corte-4}. The Data Availability statement gives its URL (\rln{ln:da}), and the Replication subsection describes its contents (\rln{ln:repl}). The change made for each observation is recorded in \texttt{documents/CHANGES\_CORTE4.md} and in the team's log.}
+
+\LabDSTcomment{R4.4}{Línea 60; Línea 53 [F-12, U-03] (m)}
+{Los objetivos de implementar se cumplieron, pero el de evaluar no, y la observación guiada del demostrador (R4.3 del segundo corte) sigue sin hacerse. Sin una línea base medida del tablero original, la comparación de R13 no será posible ni cuando llegue la PCB nueva.\par
+Por qué: La comparación antes–después necesita el antes medido [REQ].\par
+Sugerencia: Midan ya el tablero original: caída de tensión entre la fuente y cada PCA9685 con 2, 4 y 8 servos en movimiento. Es la línea base que necesitan para la PCB nueva.}
+{N}
+{The baseline voltage drop of the original board has not been measured, so it is not reported. To make the before--after comparison possible, the final version adds the predicted drop of both boards for each load case (Table~\rref{tab:drop}) and defines the measurement: voltage between the supply terminal and each PCA9685 V+ pin with 2, 4, and 8 servos under the same load (\rln{ln:protocol}). The next validation increment (\rln{ln:next}) and Table~\rref{tab:status} (R13) record it as the remaining electrical test.}
+
+\bigskip
+\LabDSTsummary
+
+\end{document}

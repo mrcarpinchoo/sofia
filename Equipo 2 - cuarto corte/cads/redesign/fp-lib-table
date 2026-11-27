@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "SOFIA_Footprints")(type "KiCad")(uri "${KIPRJMOD}/SOFIA_Footprints.pretty")(options "")(descr ""))
+  (lib (name "Library")(type "KiCad")(uri "${KIPRJMOD}/SOFIA_Footprints.pretty/Library.pretty")(options "")(descr ""))
+)

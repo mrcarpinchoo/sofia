@@ -1,0 +1,12 @@
+{
+  "evidence": "analytical sufficient bound, not physical measurement",
+  "pitch_mm": 135,
+  "link_mm": 100,
+  "across_flats_mm": 98.62,
+  "radial_allowance_mm": 1,
+  "axial_allowance_mm": 4.5,
+  "R_mm": 58.1127757074836,
+  "proposed_amplitude_deg": 3,
+  "bound_mm": 3.978368876659445,
+  "amplitude_max_for_2mm_deg": 3.4020162844053417
+}

@@ -1,0 +1,132 @@
+\section{Design and Implementation of the Technological Solution}\label{sec:impl}
+\subsection{Integrated Architecture}
+Figure~\ref{fig:architecture}\linelabel{ln:system} separates perception, command sources, actuation, and power. The desktop browser runs the visual interface, the sixteen-unit simulation, target generation, inverse kinematics, and reference conditioning, and connects to the ESP32 by Web Serial over USB at 115200 baud \cite{webserial}. The phone connects directly to the ESP32, which runs a Wi-Fi access point, serves the phone page, and receives the same text commands over a WebSocket \cite{rfc6455}. The PC and the phone are therefore alternative command sources, and the controller decides which one moves the panel. No ROS middleware or Modbus frame is used, and the RS-485 parts of the earlier design are absent from the revised PCB.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=10mm,box/.style={draw,rounded corners,align=center,font=\small,minimum height=11mm,text width=30mm},line/.style={->,thick}]
+\node[box] (cam) {PC camera\\Body / hand observations};
+\node[box,right=of cam,text width=43mm] (pc) {Desktop browser\\Target, kinematics, filtering\\Tracking / manual / calibration};
+\node[box,right=16mm of pc,text width=34mm] (esp) {ESP32 DevKit\\Stream ownership, limits,\\calibration (NVS), Wi-Fi AP};
+\node[box,right=of esp] (pca) {Two PCA9685\\Channel $N-1$ per unit};
+\node[box,below=of pca] (servo) {Servos\\Two per unit};
+\node[box,below=of pc,text width=43mm] (phone) {Phone browser (page served by ESP32)\\Pad, kinematics, filtering};
+\node[box,below=of esp] (supply) {External supply\\5 V};
+\draw[line] (cam)--(pc);
+\draw[line,<->] (pc)--node[above,font=\scriptsize]{USB}(esp);
+\draw[line] (esp)--node[above,font=\scriptsize]{I$^2$C}(pca);
+\draw[line] (pca)--node[right,font=\scriptsize]{PWM}(servo);
+\draw[line,<->] (phone.east)--node[pos=.45,above left,font=\scriptsize,align=right]{Wi-Fi\\WebSocket}(esp.south west);
+\draw[line,dashed] (supply)--node[below,font=\scriptsize,align=center]{V+ /\\GND}(servo);
+\end{tikzpicture}
+\caption{System architecture and actuator-power path. The PC powers the ESP32 over USB, and its 3.3 V rail supplies the driver logic; all domains share ground.}\label{fig:architecture}
+\end{figure*}
+
+\subsection{Visual Interaction and Motion References}
+The browser distinguishes body tracking from gesture-triggered patterns. Body tracking maps the shoulder or torso center (and the hips in full-body framing) to a virtual target, an image-to-virtual-space mapping rather than a calibrated three-dimensional reconstruction. The page requests up to three body poses and selects a target with proximity/history rules, so identity can switch when users cross.
+
+The gesture vocabulary is Open Palm, Closed Fist, Victory, Pointing Up, and Heart. The first four use the browser recognition pipeline; Heart is a geometric two-hand rule based on normalized distances and the image aspect ratio \cite{gesturegide}. A gesture latches after 450 ms of persistence with a score of at least 0.65, and its motion then persists without repeated triggering. Open Palm generates lateral oscillation, Victory a planar figure-eight, Pointing Up vertical oscillation, Closed Fist a central target, and Heart an outward radial wave. The five recognized hand configurations are static, even when their assigned motions are dynamic. The default automatic trajectory is
+\begin{equation}
+\mathbf p(t)=\begin{bmatrix}180\cos a&130\sin(2a)&400+50\sin a\end{bmatrix}^{T},
+\quad a=\frac{2\pi t}{12},\label{eq:path}
+\end{equation}
+in millimeters and seconds, updated at a fixed step of $1/120$ s. The selectable conditioners are exponential averaging, moving mean, median, second-order Butterworth, rate limiting, rest-to-rest trapezoidal and quintic profiles, and second-order spring/PD smoothers of the reference; none of them uses measured servo angles.
+
+Algorithm~\ref{alg:reference}\linelabel{ln:alg} summarizes one update of the desktop bridge, which streams the $N$ units reported by the controller. It scales each filtered virtual angle by $g\in\{0.2,0.5,1\}$ and clips the transmitted reference to $\pm15^\circ$:
+\begin{equation}
+q_{\mathrm{cmd},i}=\operatorname{sat}_{[-15^\circ,15^\circ]}(gq_{\mathrm{virtual},i}).\label{eq:command}
+\end{equation}
+In manual mode, the page sends MOVEUNIT, which moves the selected unit with the firmware profile while the other units return to their centers.
+
+\begin{algorithm}[t]
+\caption{Reference generation and command preparation for $N$ units}\label{alg:reference}
+\begin{algorithmic}[1]
+\Require Observations, mode, previous angles, limits, gain $g$, $N$
+\Ensure $2N$ bounded command angles or a hold/stop request
+\State Check stream ownership and priority stop condition
+\If{stop requested or required observations are invalid}
+\State Request hold/stop according to the active mode
+\State \Return
+\EndIf
+\State Generate target or latched pattern reference
+\For{each simulated unit $i$}
+\State Transform target into the local mounting frame
+\State Solve Eq.~\eqref{eq:ik}; handle undefined direction and pole
+\State Select nearest feasible branch, or apply explicit fallback
+\State Apply the selected conditioner and the joint (or Heart) box
+\EndFor
+\For{$i=1,\ldots,N$}
+\State Scale and clip both axes using Eq.~\eqref{eq:command}
+\EndFor
+\State Send one TRACKALL frame and await its acknowledgment
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Controller Firmware, Calibration, and Fault Handling}\label{sec:controller}
+The\linelabel{ln:fw} final controller firmware, flashed on the bench ESP32, is archived with its SHA-256 hash and reports protocol \texttt{SOFIA\_TRACKALL} and its number of units $N$; the flashed build uses $N=8$, of which four units are connected. Axis 1 of unit $i$ is driven by channel $i-1$ of the PCA9685 at 0x40 and axis 2 by the same channel at 0x41. The command set comprises ARM, STREAM, a TRACKALL frame of $2N$ angles, MOVE, MOVEUNIT, CIRCLE, STOP, OFF, STATUS, LIMITS, and USB-only calibration commands. A TRACKALL frame is validated completely before any channel changes: it must contain exactly $2N$ finite angles within $\pm20^\circ$ ($\pm45^\circ$ for servos with calibrated limits), and the resulting pulses are clamped to 800--2100 $\mu$s and to the calibrated limits. Every command is acknowledged; the desktop page keeps a single exchange pending with a 1.8 s response timeout.
+
+The firmware updates the outputs every 20 ms, writing the channels of each driver in one I$^2$C transfer, and ARM switches on one servo per period to limit the inrush current. If no valid TRACKALL frame arrives for 500 ms during streaming, or the streaming phone disconnects, it holds the last command and notifies the stream owner with \texttt{EVENT TRACK\_TIMEOUT HOLD}; this watchdog is distinct from the page's 800 ms body-detection hold.
+
+MOVE,\linelabel{ln:fw-claim} MOVEUNIT, and CIRCLE follow a trapezoidal profile limited to 150$^\circ$/s and 120$^\circ$/s$^2$, and phone streams are rate-limited by the firmware to 150$^\circ$/s per joint. USB streams are applied without an additional profile. The slew criterion of R5,
+\begin{equation}
+|q_{k+1}-q_k|\le \omega_{\max}\Delta t,
+\quad \omega_{\max}=90^\circ/\mathrm{s},\label{eq:slew}
+\end{equation}
+which gives 1.8$^\circ$ per 20 ms period, is therefore enforced by the rate-limiting conditioner of the desktop or phone page, whose default is 90$^\circ$/s; the default conditioners are ``none'' on the desktop page and exponential averaging on the phone.
+
+\linelabel{ln:cal}Each servo has a center pulse and two travel limits, set from the calibration mode of the desktop page and stored in the ESP32's non-volatile memory; the limits clamp the final pulse in every mode. Table~\ref{tab:cal} lists the calibration of U1--U4 made on 2026-11-17 on the bench; U5--U8 keep the factory centers of 1675 and 1780 $\mu$s without limits. The scale is 11.6667 $\mu$s per degree. Both PCA9685 OE inputs remain tied to ground, as fixed by the revised board; OFF clears the outputs through I$^2$C and does not remove actuator power.
+
+\begin{table}[t]
+\caption{Servo calibration stored on the ESP32 (2026-11-17), pulse widths in $\mu$s.}\label{tab:cal}
+\centering\footnotesize
+\begin{tabular}{ccccc}
+\toprule Unit & $q_1$ center & $q_1$ limits & $q_2$ center & $q_2$ limits\\\midrule
+U1 & 1465 & 875--2075 & 1850 & 1330--2100\\
+U2 & 1700 & 1075--2100 & 1730 & 1230--2050\\
+U3 & 1810 & 1175--2100 & 1540 & 980--2100\\
+U4 & 1770 & 1125--2100 & 1330 & 800--1900\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phone Interface and Stream Ownership}\label{sec:phone}
+\linelabel{ln:phone}The ESP32 creates the WPA2 access point \texttt{SOFIA-Maestro}, serves the phone page at 192.168.4.1, and accepts one command per WebSocket message on port 81; its transmit power is reduced to 8.5 dBm to avoid brownout resets on USB power. While a finger rests on the pad, the phone maps its position to a target on a plane 800 mm in front of the panel, solves Eq.~\eqref{eq:ik} for the connected units, clips each angle to its calibrated range ($\pm15^\circ$ without limits), applies one of the desktop conditioners at 120 Hz (default exponential averaging, $\tau=0.35$ s), and sends a TRACKALL frame about every 50 ms with one command pending. After the finger lifts, it keeps sending for 400 ms and the firmware then holds. The page measures the round trip from each command to the ESP32 reply and displays the p95 of the last 100.
+
+The firmware arbitrates stream ownership between the USB link and each phone (Table~\ref{tab:authority}). STOP and OFF are accepted from any source, and a STOP from the phone during a PC stream also blocks the PC from resuming on its own.
+
+\begin{table}[t]
+\caption{Stream ownership in the controller: states, events, and actions.}\label{tab:authority}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{L{.52in}L{1.12in}X}
+\toprule State & Event & Action / next state\\\midrule
+Free & STREAM from PC or a phone & Source becomes owner\\
+Owned & STREAM or TRACKALL from another source & Rejected with an error; owner unchanged\\
+Owned & STOP or OFF from any source & Hold or PWM off; Free\\
+Owned & 500 ms without TRACKALL, or owner phone disconnects & Hold last command; owner notified; Free\\
+PC owned & STOP from a phone & Hold; Free; PC STREAM locked\\
+PC locked & STOP or OFF from the PC & Lock cleared\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{PCB Redesign and Wiring}\label{sec:pcb}
+The revised two-layer carrier contains the ESP32 footprint U1, the PCA9685 module footprints U2 (0x40) and U3 (0x41), and the actuator-power terminal J2, and it removes the older MAX485 and level-adapter path. Net SERVO\_5V joins J2.1 to V+ on U2 and U3; GND joins J2.2 to the ESP32 ground and to both driver GND and OE inputs; LOGIC\_3V3 joins the ESP32 3V3 pin to both VCC inputs; and SDA (GPIO21) and SCL (GPIO22) connect to both drivers. The ESP32 is powered over USB from the host.
+
+The actuator supply runs on the back layer as 6.2 mm and 3 mm tracks, with three small +5 V zones at J2 and at the driver V+ pins; logic power uses 0.8 mm traces and I$^2$C 0.5 mm traces, and a ground pour covers the front layer. Figure~\ref{fig:pcb} compares the original and revised layouts. The carrier has no separate fuse, TVS diode, bulk capacitor, or OE control circuit.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.87\textwidth]{figures/pcb_comparison.pdf}
+\caption{Vector redraw of the original and revised KiCad boards, with copper geometry and component locations. The revision changes both the supply and the return topology.}\label{fig:pcb}
+\end{figure*}
+
+\subsection{Heart Clearance Correction}\label{sec:heart}
+In\linelabel{ln:heart32} the Heart pattern, every unit tilts along its own radial direction with a ring-delayed pulse, so neighbors can tilt toward each other. For a hexagon of 98.62 mm across flats, including a 1 mm radial allowance and a 4.5 mm axial envelope, the bounding-sphere radius around its nominal center is
+\begin{equation}
+R=\sqrt{\left(\frac{98.62}{\sqrt3}+1\right)^2+4.5^2}
+=58.113\ \mathrm{mm}.\label{eq:radius}
+\end{equation}
+If the joint angles satisfy $|q_1|+|q_2|\le\sqrt2 A$, the serial tilt is at most $\sqrt2 A$. For parallel mounting frames and $\sqrt2 A<\pi/2$, each center then moves horizontally by at most $L\sin(\sqrt2 A)$, and projection onto the base plane with the triangle inequality gives
+\begin{equation}
+c_{\min}\ge d-2L\sin(\sqrt2 A)-2R.\label{eq:heartbound}
+\end{equation}
+With $L=100$ mm and $d=135$ mm, the 2 mm criterion allows at most $A\approx3.40^\circ$; we select $A=3^\circ$.
+
+The\linelabel{ln:heartcode} desktop page now applies this amplitude (it previously used 32$^\circ$). The radial reference has norm $A\,w(t)$, where the pulse shape $w$ peaks at 0.65, so each joint stays below $0.65A$. Because overshooting conditioners can exceed the reference, the page also bounds each joint to $|q_j|\le A/\sqrt2$ after conditioning, once the unit has entered that box after Heart starts. This box implies $|q_1|+|q_2|\le\sqrt2 A$ for every conditioner and never clips the unfiltered pattern.

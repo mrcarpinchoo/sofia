@@ -1,0 +1,129 @@
+{
+  "lattice": {
+    "matlab_pseudocode_y_by_row_mm": [
+      155.885,
+      51.962,
+      -51.962,
+      -155.885
+    ],
+    "corte1_y_by_row_mm": [
+      168.875,
+      64.952,
+      -38.971,
+      -142.894
+    ],
+    "matlab_row_of_3_is_at": "bottom (y = (1-2.5)*pitch_y < 0)",
+    "corte1_row_of_3_is_at": "top (y = (26/16 - 0) * sqrt(3) s/2 > 0)",
+    "centroid_offset_mm": 12.990381056766587,
+    "mean_y_matlab": 12.99038105676658,
+    "mean_y_corte1": -7.105427357601002e-15
+  },
+  "M1_pseudocode_lattice_firstvalid": {
+    "n_samples": 50,
+    "n_configs": 800,
+    "max_err_arccos_deg": 1.2074182697257333e-06,
+    "mean_err_arccos_deg": 2.2007424825303856e-07,
+    "max_err_atan2_deg": 1.7127811137784224e-14,
+    "mean_err_atan2_deg": 3.325231150576019e-15,
+    "branch_counts": {
+      "A": 800,
+      "B": 0,
+      "sat": 0,
+      "hold": 0
+    },
+    "unreachable": 0
+  },
+  "M1_corte1_lattice_nearest": {
+    "n_samples": 50,
+    "n_configs": 800,
+    "max_err_arccos_deg": 1.2074182697257333e-06,
+    "mean_err_arccos_deg": 2.158053800217806e-07,
+    "max_err_atan2_deg": 2.011559403227207e-14,
+    "mean_err_atan2_deg": 3.1720250383385624e-15,
+    "branch_counts": {
+      "A": 800,
+      "B": 0,
+      "sat": 0,
+      "hold": 0
+    },
+    "unreachable": 0
+  },
+  "M1_pseudocode_lattice_nearest": {
+    "n_samples": 50,
+    "n_configs": 800,
+    "max_err_arccos_deg": 1.2074182697257333e-06,
+    "mean_err_arccos_deg": 2.2371795520582473e-07,
+    "max_err_atan2_deg": 1.7127811137784224e-14,
+    "mean_err_atan2_deg": 3.139640532890732e-15,
+    "branch_counts": {
+      "A": 800,
+      "B": 0,
+      "sat": 0,
+      "hold": 0
+    },
+    "unreachable": 0
+  },
+  "pole_demo": [
+    {
+      "case": "target along +x (exact pole)",
+      "pseudocode_q1_deg": -0.0,
+      "pseudocode_q2_deg": 90.0,
+      "corte1_q1_deg": 20.0,
+      "corte1_q2_deg": 90.0,
+      "last_q1_deg": 20.0
+    },
+    {
+      "case": "near pole (uy,uz)=(1e-7,0)",
+      "pseudocode_q1_deg": -90.0,
+      "pseudocode_q2_deg": 89.99999427271227,
+      "corte1_q1_deg": 20.0,
+      "corte1_q2_deg": 89.99999427271227,
+      "last_q1_deg": 20.0
+    },
+    {
+      "case": "near pole (uy,uz)=(0,1e-7)",
+      "pseudocode_q1_deg": -0.0,
+      "pseudocode_q2_deg": 89.99999427271227,
+      "corte1_q1_deg": 20.0,
+      "corte1_q2_deg": 89.99999427271227,
+      "last_q1_deg": 20.0
+    },
+    {
+      "case": "near pole (uy,uz)=(-1e-7,0)",
+      "pseudocode_q1_deg": 90.0,
+      "pseudocode_q2_deg": 89.99999427271227,
+      "corte1_q1_deg": 20.0,
+      "corte1_q2_deg": 89.99999427271227,
+      "last_q1_deg": 20.0
+    }
+  ],
+  "branch_B_availability": {
+    "limit_90deg": {
+      "directions_tested": 2829,
+      "directions_with_both_branches_feasible": 0
+    },
+    "limit_120deg": {
+      "directions_tested": 2829,
+      "directions_with_both_branches_feasible": 156
+    },
+    "limit_180deg": {
+      "directions_tested": 2829,
+      "directions_with_both_branches_feasible": 2829
+    }
+  },
+  "M2_step_conditioning": {
+    "alpha": 0.28346868942621073,
+    "max_increment_deg": 3.0,
+    "time_to_95pct_s": 0.3333333333333333
+  },
+  "M3_heart_clearance_corte1_params": {
+    "configs": 181,
+    "pairs": 120,
+    "min_sphere_gap_mm": 4.248747622160366,
+    "criterion_mm": 2.0,
+    "passes": true
+  },
+  "M3_heart_clearance_corte1_params_pitch_check": {
+    "neutral_gap_mm_at_120_pitch": 21.379999999999995
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "source_file": "source/SOFIA_Camara_Tracking/SOFIA_Camara_TRACK.html",
+  "extracted_chars": 9745,
+  "lattice": {
+    "pitch135": {
+      "pitch": 135,
+      "row_y_mm": [
+        189.984,
+        73.071,
+        -43.843,
+        -160.756
+      ],
+      "mean_y_mm": 1.4210854715202004e-14,
+      "n": 16
+    },
+    "pitch120": {
+      "pitch": 120,
+      "row_y_mm": [
+        168.875,
+        64.952,
+        -38.971,
+        -142.894
+      ],
+      "mean_y_mm": 2.842170943040401e-14,
+      "n": 16
+    }
+  },
+  "html_default_trajectory": {
+    "path": "eight",
+    "depth_mm": 400,
+    "period_s": 12,
+    "dt_s": 0.008333333333333333,
+    "unit_samples": 23056,
+    "max_direction_error_deg_arccos": 0.0000017075472925031877,
+    "unreachable_count": 0,
+    "max_abs_joint_deg": 53.55859073640453,
+    "note": "x=180cos(a), y=130 sin(2a), z=depth+50 sin(a), a=2*pi*t/12 -- differs from MATLAB pseudocode p(t) (T=20/12 s, 0.7/0.5 frequency ratios, z0=220 mm)"
+  },
+  "filter_parameters": {
+    "dt_s": 0.008333333333333333,
+    "params": {
+      "tau_s": 0.35,
+      "window_samples": 15,
+      "cutoff_hz": 0.6,
+      "velocity_deg_s": 90,
+      "acceleration_rad_s2": 6,
+      "scurve_duration_s": 1,
+      "omega_rad_s": 6,
+      "zeta": 1
+    }
+  },
+  "filter_step_10deg": [
+    {
+      "type": "none",
+      "final_deg": 10,
+      "time_to_95pct_s": 0.008333333333333333,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 10,
+      "max_rate_deg_s": 1200
+    },
+    {
+      "type": "ema",
+      "final_deg": 9.999891198597776,
+      "time_to_95pct_s": 1.05,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.23528313347756735,
+      "max_rate_deg_s": 28.233976017308084
+    },
+    {
+      "type": "mean",
+      "final_deg": 9.999999999999996,
+      "time_to_95pct_s": 0.125,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.666666666666667,
+      "max_rate_deg_s": 80.00000000000004
+    },
+    {
+      "type": "butter",
+      "final_deg": 10.000302239396797,
+      "time_to_95pct_s": 0.7833333333333333,
+      "overshoot_pct": 4.323074058456449,
+      "max_increment_per_120Hz_sample_deg": 0.1432226952602833,
+      "max_rate_deg_s": 17.186723431233997
+    },
+    {
+      "type": "median",
+      "final_deg": 10,
+      "time_to_95pct_s": 0.06666666666666667,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 10,
+      "max_rate_deg_s": 1200
+    },
+    {
+      "type": "rate",
+      "final_deg": 10,
+      "time_to_95pct_s": 0.10833333333333334,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.7500000000000009,
+      "max_rate_deg_s": 90.00000000000011
+    },
+    {
+      "type": "trapezoid",
+      "final_deg": 10,
+      "time_to_95pct_s": 0.2916666666666667,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.4826074644013385,
+      "max_rate_deg_s": 57.91289572816062
+    },
+    {
+      "type": "scurve",
+      "final_deg": 10,
+      "time_to_95pct_s": 0.8166666666666667,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.1562210672260811,
+      "max_rate_deg_s": 18.74652806712973
+    },
+    {
+      "type": "spring",
+      "final_deg": 9.999999917556297,
+      "time_to_95pct_s": 0.8,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.1855812882335086,
+      "max_rate_deg_s": 22.269754588021033
+    },
+    {
+      "type": "pd",
+      "final_deg": 9.999999917556297,
+      "time_to_95pct_s": 0.8,
+      "overshoot_pct": 0,
+      "max_increment_per_120Hz_sample_deg": 0.1855812882335086,
+      "max_rate_deg_s": 22.269754588021033
+    }
+  ],
+  "filter_sine_0p5Hz_10deg": [
+    {
+      "type": "none",
+      "amplitude_ratio": 1,
+      "delay_ms": 0
+    },
+    {
+      "type": "ema",
+      "amplitude_ratio": 0.6728177804426926,
+      "delay_ms": 258.3333333333333
+    },
+    {
+      "type": "mean",
+      "amplitude_ratio": 0.9936152264485913,
+      "delay_ms": 58.333333333333336
+    },
+    {
+      "type": "butter",
+      "amplitude_ratio": 0.8213565947964586,
+      "delay_ms": 416.6666666666667
+    },
+    {
+      "type": "median",
+      "amplitude_ratio": 0.9945218953682737,
+      "delay_ms": 58.333333333333336
+    },
+    {
+      "type": "rate",
+      "amplitude_ratio": 1,
+      "delay_ms": 0
+    },
+    {
+      "type": "trapezoid",
+      "amplitude_ratio": 0.9807012541488802,
+      "delay_ms": 233.33333333333334
+    },
+    {
+      "type": "scurve",
+      "amplitude_ratio": 0.2939779911281749,
+      "delay_ms": 550
+    },
+    {
+      "type": "spring",
+      "amplitude_ratio": 0.7800128481048881,
+      "delay_ms": 300
+    },
+    {
+      "type": "pd",
+      "amplitude_ratio": 0.7800128481048881,
+      "delay_ms": 300
+    }
+  ],
+  "html_heart_clearance": {
+    "criterion_gap_mm": 2,
+    "html_amplitude_deg": 32,
+    "note": "P.heartTarget uses 32 deg amplitude, period 3.6 s, ring delay 0.45 cells; Corte 1 M3 used A=5 deg (f=0.5 Hz, Lambda=240 mm).",
+    "spacing135": {
+      "spacing_mm": 135,
+      "configurations": 241,
+      "pairs": 120,
+      "min_sphere_gap_mm": -16.03199502526114,
+      "configs_below_2mm": 28,
+      "configs_with_overlap": 18,
+      "max_abs_joint_deg": 20.78460825683855
+    },
+    "spacing120": {
+      "spacing_mm": 120,
+      "configurations": 241,
+      "pairs": 120,
+      "min_sphere_gap_mm": -30.98976431275385,
+      "configs_below_2mm": 102,
+      "configs_with_overlap": 97,
+      "max_abs_joint_deg": 20.78460825683855
+    }
+  },
+  "gesture_latch": {
+    "hold_threshold_ms": 450,
+    "score_threshold": 0.65,
+    "single_hold_fires": {
+      "fired": [
+        {
+          "t_ms": 462,
+          "name": "Open_Palm"
+        }
+      ],
+      "active": "Open_Palm"
+    },
+    "same_gesture_reannounced_after_dropout": false,
+    "switch_to_victory_fires": [
+      {
+        "t_ms": 1062,
+        "name": "Victory"
+      }
+    ],
+    "note": "Synthetic timestamps; latch logic only. No MediaPipe, no camera, no people."
+  },
+  "isHeart_satisfiability": {
+    "hand_built_valid_configuration": true,
+    "hands_moved_apart": false,
+    "single_hand": false,
+    "note": "Shows the rule is satisfiable and rejects obvious negatives. It says nothing about accuracy on real hands."
+  },
+  "constants": {
+    "gestures": {
+      "Open_Palm": "Saludo lateral",
+      "Closed_Fist": "Mirada al centro",
+      "Victory": "Baile en ocho",
+      "Heart": "Ola del centro hacia afuera",
+      "Pointing_Up": "Asentimiento vertical"
+    },
+    "camera_smoothing_tau_s": 0.12,
+    "simulation_dt_s": 0.008333333333333333,
+    "body_poses_requested": 3,
+    "hands_requested": 2,
+    "hold_ms": 450,
+    "gesture_score_min": 0.65,
+    "body_lost_ms": 800,
+    "owner_reference_window_ms": 1200,
+    "owner_jump_gate_norm": 0.3,
+    "inference_min_interval_ms": 100,
+    "hardware_clamp_deg": 15,
+    "hardware_poll_interval_ms": 50,
+    "serial_baud": 115200,
+    "status_timeout_ms": 1800
+  }
+}

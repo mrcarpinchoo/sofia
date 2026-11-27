@@ -1,0 +1,99 @@
+\section{Results}\label{sec:results}
+\subsection{Numerical Consistency and Reference Conditioning}
+\emph{Numerical.}\linelabel{ln:hedge2} The archived evaluation contains 50 target samples for sixteen units, or 800 configurations. The maximum direction error with the arccosine metric is $1.2074\times10^{-6}$ degrees, and no unreachable target occurred, which satisfies the numerical criterion R1.
+
+\emph{Software test.}\linelabel{ln:arch} An archived step test of the rate-limiting conditioner used a 30$^\circ$ reference, 30 Hz updates, and a 90$^\circ$/s limit. The maximum increment was 3$^\circ$ per sample, and the response reached 95\% in approximately 0.33 s. Figure~\ref{fig:filters} shows the responses of the browser conditioners to a 10$^\circ$ step: the median filter preserves abrupt changes, Butterworth and lightly damped springs overshoot, and only the rate limiter and the rest-to-rest profiles bound each increment.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/filter_steps.pdf}
+\caption{Archived software test of the browser conditioners: reference responses to a 10$^\circ$ step.}\label{fig:filters}
+\end{figure}
+
+\emph{Software test.} With host-side stubs, the earlier single-pair firmware applied a 15$^\circ$ TRACK step within one 20 ms update (750$^\circ$/s); the current firmware streams the same way (Section~\ref{sec:controller}).
+
+\subsection{Heart Clearance After Filtering}
+\emph{Numerical and software test.} Figure~\ref{fig:heart} shows the sufficient bound of Eq.~\eqref{eq:heartbound} at 135 mm pitch with a 100 mm output link: 8.91 mm at 2$^\circ$, 3.98 mm at the applied 3$^\circ$, and $-0.94$ mm at 4$^\circ$, where separation is no longer guaranteed.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/heart_bound.pdf}
+\caption{Analytical lower bound for plate clearance under Eq.~\eqref{eq:heartbound}; the page applies 3$^\circ$.}\label{fig:heart}
+\end{figure}
+
+Table~\ref{tab:heartsim}\linelabel{ln:heartsim} reports the simulation of Section~\ref{sec:evalplan} after the switch to Heart. With the corrected page, every unit entered the Heart box within 1.65 s for all fourteen settings. Afterwards, $|q_1|+|q_2|$ never exceeded $\sqrt2 A=4.243^\circ$, and the smallest modeled clearance from 3 s onward was 11.37 mm, obtained with the most underdamped spring ($\zeta=0.2$); the default settings gave 13.75--16.88 mm. With the 32$^\circ$ setting of the previous version, the same runs reached 9.9--34.3$^\circ$ joint norms and negative modeled clearances for every setting, i.e., overlapping plate envelopes. The transmitted commands are further scaled by $g\le1$ in Eq.~\eqref{eq:command}.
+
+\begin{table}[t]
+\caption{Heart clearance: sufficient bound and simulation after filtering (14 conditioner settings, four switching instants each, 34 neighbor pairs).}\label{tab:heartsim}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule Quantity & 32$^\circ$, no box & 3$^\circ$, box\\\midrule
+Bound of Eq.~\eqref{eq:heartbound} & $-123.3$ mm & 3.98 mm\\
+Max.\ joint norm $\|q\|$ & 9.92--34.30$^\circ$ & 1.91--3.00$^\circ$\\
+Max.\ $|q_1|+|q_2|$ & 14.02--48.37$^\circ$ & 2.69--4.243$^\circ$\\
+Min.\ modeled clearance & $-69.3$ to $-1.36$ mm & 11.37--16.88 mm\\
+Entry into Heart box & -- & $\le1.65$ s\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Numerical.}\linelabel{ln:express} For expressiveness, the unfiltered pattern peaks at a joint norm of $0.65A=1.95^\circ$ instead of 20.8$^\circ$, which moves each platform center by $L\sin1.95^\circ=3.40$ mm. Under the Heart box, $\|q\|\le A$, and the serial tilt $\arccos(\cos q_1\cos q_2)$ does not exceed $\|q\|$ (spherical Pythagorean theorem), so Eq.~\eqref{eq:heartbound} tightens to $c_{\min}\ge d-2L\sin A-2R=8.31$ mm at 3$^\circ$ and admits up to $A=4.81^\circ$ for 2 mm. More generally, since $\mathbf o_{3i}-\mathbf o_{3j}=(\mathbf o_{2i}-\mathbf o_{2j})+L(\mathbf u_i-\mathbf u_j)$ for parallel frames, two neighbors keep 2 mm whenever the angle $\theta_{ij}$ between their platform normals satisfies $2L\sin(\theta_{ij}/2)\le d-2R-2$, i.e., $\theta_{ij}\le9.62^\circ$, independently of the absolute tilt.
+
+\subsection{Electrical Baseline and Revised-Board Bound}\label{sec:elec}
+\emph{Numerical and CAD.} Under the 35 $\mu$m copper assumption, the original board has estimated supply-plus-return resistances of 0.163 $\Omega$ to U2 and 0.203 $\Omega$ to U3, so the U3 path reaches the 0.10 V limit at approximately 0.49 A.
+
+For\linelabel{ln:newR} the revised board, the supply track series to U2 is 50.65 mm at 6.2 mm plus 15.04 mm at 3 mm, or 6.49 m$\Omega$, and to U3 is 26.3 mm at 6.2 mm plus 19.7 mm at 3 mm, or 5.32 m$\Omega$. A 3 mm return strip fits inside the ground pour over 67.65 mm to U2 and 40.95 mm to U3, which gives return bounds of 16.05 and 11.67 m$\Omega$ including the pad approaches and spokes. The loop bounds are therefore 22.5 m$\Omega$ to U2 and 17.0 m$\Omega$ to U3, at least 7.2 and 11.9 times lower than the original estimates. Table~\ref{tab:drop} applies the larger bound to the whole eight-servo current, which also covers the shared segments when both drivers draw current. Five simultaneous stalls stay within 0.10 V, or three if a 0.9 A stall current is assumed; the moving budget of the full panel, 8.0 A, exceeds the 4.4 A limit of a single board feed.
+
+\begin{table}[t]
+\caption{Loop drop for eight-servo load cases (0.25 A moving, 0.7 A stalled \cite{mg90sds}), with the larger loop resistance of each board; copper only.}\label{tab:drop}
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule Load case & Current & Original & Revised bound\\
+ & (A) & 0.203 $\Omega$ & 22.5 m$\Omega$\\\midrule
+8 idle & 0.08 & 0.016 V & 0.002 V\\
+8 moving & 2.0 & 0.41 V & 0.045 V\\
+2 stalled, 6 moving & 2.9 & 0.59 V & 0.065 V\\
+4 stalled, 4 moving & 3.8 & 0.77 V & 0.086 V\\
+8 stalled & 5.6 & 1.14 V & 0.126 V\\\midrule
+Current at 0.10 V & & 0.49 A & 4.4 A\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{CAD.} KiCad 9.0.2 design-rule checking with schematic parity reported four warnings, zero unconnected items, and zero parity discrepancies. The warnings concern silkscreen placement (two) and footprint libraries unavailable in the checking environment (two).
+
+\subsection{Integration Increments and Physical Status}
+Table~\ref{tab:incr}\linelabel{ln:incr} records the integration increments with their dates, tests, and versions. \emph{Author observation.} The final firmware runs on the bench ESP32 with four units connected; the phone page connects to it, and the four units have been calibrated from the desktop page (Table~\ref{tab:cal}). On the original board, the bench source was set to 5 V with a 1.5 A limit, and readings of approximately 1.4 and 0.9 A were observed, within the 0.8--2.0 A range implied by the datasheet movement current for eight servos. Recorded mobile timing and range (R10--R11) and the board voltage drop (R13) are not part of this article.
+
+\begin{table*}[t]
+\caption{Integration increments. Dates are those of the archived files or commits.}\label{tab:incr}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{L{.72in}L{1.6in}XL{1.25in}L{.95in}}
+\toprule Date & Increment integrated & Test & Result & Version\\\midrule
+2026-09-21 & MATLAB kinematic model, 16 units, 120 mm pitch & Numerical: 50 targets $\times$ 16 units & Max.\ error $1.71\times10^{-6}$ deg & Milestone-1 report\\
+2026-11-11 & Four-pair TRACK4 firmware and desktop bridge & Software: host build with stubs; authors' bench operation of 8 servos & Four pairs addressed independently & Package; commit \texttt{a3be33a} (2026-11-16)\\
+2026-11-16 & PC-hosted mobile gateway (superseded) & Software: source inspection of authority rules & Single owner, priority Stop & Milestone-3 package\\
+2026-11-17 & Phone over the ESP32's Wi-Fi; TRACKALL for $N$ units; calibration in NVS & Flashed on the bench ESP32; phone page connected; U1--U4 calibrated & Running on the bench; Table~\ref{tab:cal} & Final package, SHA-256 in repository\\
+2026-11-16 & Revised power-distribution PCB & CAD: KiCad 9.0.2 DRC with parity & 0 unconnected, 0 parity errors, 4 warnings & DRC report\\
+2026-11-26 & Heart at 3$^\circ$ with post-filter box; final firmware archived & Software: 14 filter settings in Node.js; copper bound & Envelope held; $\ge11.37$ mm modeled; 22.5 m$\Omega$ & Tag \texttt{corte-4}\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Requirement Status}\label{sec:compliance}
+Table~\ref{tab:status} links the evidence to the original criteria. ``Partial'' identifies available implementation or calculations without complete validation.
+
+\begin{table*}[t]
+\caption{Compliance status of the requirements in the final version.}\label{tab:status}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{L{.38in}L{1.08in}XX}
+\toprule ID & Status & Available basis & Remaining limitation\\\midrule
+R1 & Met (numerical) & Archived 800-configuration test, maximum $1.21\times10^{-6}$ degrees & Physical accuracy is covered by R8\\
+R2 & Not met & Five static gesture configurations implemented & Three dynamic gestures and recognition metrics absent\\
+R3 & Partial & Persistent latch logic and radial pattern & Timed physical/user evidence not recorded\\
+R4 & Not measured & Browser processing and serial path implemented & No FPS dataset or event-to-ACK latency distribution\\
+R5 & Partial & Heart at 3$^\circ$ in code, box held in 14 settings; calibrated pulse limits; 90$^\circ$/s rate limiter in both pages; phone streams $\le150^\circ$/s & Rate limiter optional; transitions and physical clearance unmeasured\\
+R6 & Partial & Netlist, logic domains, datasheet-based budget, copper bound & Supply rating and connector margins unverified\\
+R7 & Partial & Firmware with 500 ms hold, hold on phone disconnect, atomic validation & Fault timing not recorded\\
+R8 & Not measured & Per-servo centers and limits of U1--U4 & No independent angle grid, hysteresis, or uncertainty\\
+R9 & Partial & Sources, firmware, CAD, scripts, and results versioned & Physical datasets absent\\
+R10--R11 & Not measured & Phone page over the ESP32 Wi-Fi, with p95 round-trip display & Recorded timing, distance, and device tests\\
+R12 & Partial & Stream ownership in firmware; STOP/OFF from any source; PC lock after phone STOP & Failure/recovery records absent\\
+R13 & Partial & Copper bound 22.5 m$\Omega$ versus 0.203 $\Omega$; DRC & Matched electrical/thermal measurement\\\bottomrule
+\end{tabularx}
+\end{table*}

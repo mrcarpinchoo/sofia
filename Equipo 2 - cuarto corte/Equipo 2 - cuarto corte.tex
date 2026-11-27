@@ -1,0 +1,55 @@
+% SOFIA -- Fourth milestone (final version); LabDST IEEEtran class.
+% Build: pdflatex -> bibtex -> pdflatex -> pdflatex on "Equipo 2 - cuarto corte.tex" (see documents/README.md)
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[switch]{lineno}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+\hyphenation{Hand-Land-marker Pose-Land-marker Gesture-Recog-nizer}
+
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+% Public project repository (Data Availability).
+\newcommand{\repolink}{\url{https://github.com/mrcarpinchoo/sofia}}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize LabDST -- SOFIA}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\hypersetup{pdftitle={Browser-Based Supervisory Control and Power-Distribution Redesign for SOFIA},pdfauthor={SOFIA authors, ITESO},pdfsubject={LabDST fourth milestone, final version},pdfkeywords={SOFIA, servo control, mobile supervision, PCB, kinematics}}
+\begin{document}
+\title{Browser-Based Supervisory Control and Power-Distribution Redesign for SOFIA}
+\author{Aldo Mauricio Ocampo Mart\'in, Oscar Said Navarro Camarena, Ignacio Gabriel Villase\~nor Cervantes, Juan Pablo Del Muro Quintero, Guillermo Alejandro Romero Vazquez, Jorge A. Liz\'arraga, Graciela Baca, Luis Enrique Gonz\'alez-Jim\'enez, and Luis F. Luque-Vega%
+\thanks{The authors are with the Department of Technological and Industrial Processes, ITESO, Tlaquepaque 45604, Jalisco, Mexico.}}
+\maketitle
+\thispagestyle{fancy}
+\linenumbers
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/materials_methods}
+\input{sections/design_implementation}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusions}
+\input{sections/backmatter}
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

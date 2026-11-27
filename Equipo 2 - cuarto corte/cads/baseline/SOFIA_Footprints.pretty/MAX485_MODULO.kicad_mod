@@ -1,0 +1,156 @@
+(footprint "MAX485_MODULO"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 2.5654 -3.6068 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "8aa892a6-3c44-46f9-b44a-21a2305222e3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "MAX485"
+		(at 2.6162 -1.9304 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "f5f18816-6bae-4dd3-853c-b2524c867ca5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "af894c0a-fe39-4be8-aab1-14ca759232fa")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a006b584-e4af-4e55-a17f-96b0b4325fad")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start 0 0)
+		(end 44 14)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "b20efd67-9d41-41fc-b049-e3dacf7019e7")
+	)
+	(fp_text user "U"
+		(at 2.6162 -0.4304 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "0ab60399-d63f-4cdb-ae48-577349842194")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 2.3876 2.9464)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ab8ef0b1-6b3c-46ab-8f02-84530e802ba9")
+	)
+	(pad "2" thru_hole rect
+		(at 2.3876 5.4864)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e7e77017-30ef-417f-88c3-bc0e07636403")
+	)
+	(pad "3" thru_hole rect
+		(at 2.3876 8.0264)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ec705a6c-d0af-4436-ab58-5c17010cd7ab")
+	)
+	(pad "4" thru_hole rect
+		(at 2.3876 10.5664)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "857f0595-7301-41a6-a8a4-3e70b090627b")
+	)
+	(pad "5" thru_hole rect
+		(at 41.6306 2.9464)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c1907308-17e8-4c93-a8c7-3bdd4cf85e2b")
+	)
+	(pad "6" thru_hole rect
+		(at 41.6306 5.4864)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bc3ea889-298e-447b-bd69-a821407137ac")
+	)
+	(pad "7" thru_hole rect
+		(at 41.6306 8.0264)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ebf619f9-2c5d-406d-ad6b-d46d71fe9a2e")
+	)
+	(pad "8" thru_hole rect
+		(at 41.6306 10.5664)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f3ecd1b4-b507-4771-b712-31eb0a149ccc")
+	)
+	(embedded_fonts no)
+	(model "C:/Users/ignac/Downloads/max-rs-485-module-1.snapshot.2/MAX RS 485 module v2.step"
+		(offset
+			(xyz 23 -5 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 -0)
+		)
+	)
+)

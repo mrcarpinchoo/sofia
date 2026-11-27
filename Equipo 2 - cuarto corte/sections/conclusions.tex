@@ -1,0 +1,8 @@
+\section{Conclusions}\label{sec:conclusions}
+We implemented browser-based supervisory software for SOFIA, comprising a desktop vision/simulation interface, a phone interface connected directly to the controller with firmware-arbitrated stream ownership, and a command interface for up to sixteen units whose flashed firmware stores the calibration of the four connected units and is archived as built. We also completed a revised power-distribution PCB.
+
+The guiding question is answered on its design side. The software provides a practical route for mobile supervision while the PC keeps perception and USB control, and the revised board has a conservative copper loop resistance of 22.5 m$\Omega$, at least 7.2 times lower than the original estimate, so eight moving servos use less than half of the 0.10 V budget. The 250 ms latency, execution-rate, and measured drop criteria require the physical tests defined in Section~\ref{sec:evalplan}.
+
+The Heart pattern now runs at 3$^\circ$ with a post-filter box, which guarantees at least 3.98 mm of modeled clearance; the simulated minimum was 11.37 mm over fourteen conditioner settings, against overlapping envelopes at the previous 32$^\circ$.
+
+The immediate priorities are the recorded phone demonstration, the latency, range, and interruption tests, and the matched-load voltage comparison of both boards, followed by a common-direction Heart variant, a mandatory controller-side rate limit, and independent OE control.

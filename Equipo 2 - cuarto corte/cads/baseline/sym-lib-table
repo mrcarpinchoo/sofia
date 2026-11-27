@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "SOFIA_Modulos")(type "KiCad")(uri "${KIPRJMOD}/SOFIA_Modulos.kicad_sym")(options "")(descr ""))
+)
