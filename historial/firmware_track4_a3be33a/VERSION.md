@@ -17,4 +17,4 @@ Behavior described in the article (Section III-C):
 - TRACK4 frames are applied **without** an extra profile; the 90 °/s slew criterion (Eq. 8) is enforced by the page's rate-limiting conditioner when it is selected.
 - The MAX485 code (pins 25/26/27, ASCII, not Modbus) is inert on the revised board, which has no RS-485 transceiver.
 
-The earlier single-pair firmware of the second milestone is kept in `documents/supplementary/corte2_algorithms/` for traceability.
+The earlier single-pair firmware of the second milestone is kept in `datos/corte2/source/SOFIA_Camara_Tracking/` for traceability.

@@ -6,7 +6,7 @@
 %
 % Usage:
 %   \documentclass{LabDSTresponse}
-%   \LabDSTpaper{../Equipo 2 - cuarto corte/Equipo 2 - cuarto corte}  % article .aux, without extension
+%   \LabDSTpaper{../sofia_equipo2}  % article .aux, without extension
 %   \LabDSTtitle{...}\LabDSTteam{...}\LabDSTcut{...}
 %   \begin{document}\LabDSTmaketitle ...
 %   \LabDSTcomment{<key>}{<location given by the reviewer>}{<verbatim comment>}{<A|P|N>}{<response>}

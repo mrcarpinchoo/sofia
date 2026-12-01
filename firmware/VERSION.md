@@ -24,6 +24,8 @@ Behavior described in the article (Sections III-C and III-D):
 - ARM switches the servos on one every 20 ms (U1 q1, U1 q2, U2 q1, …).
 - Wi-Fi: access point `SOFIA-Maestro` (WPA2 password in the source), 192.168.4.1, HTTP on port 80 serves the phone page, WebSocket on port 81; transmit power reduced to 8.5 dBm to avoid brownout resets on USB power.
 
-Note: `algorithms/README.md` (team guide) still mentions pulses limited to 800–2100 µs in its calibration paragraph; the firmware uses 500–2500 µs.
+Note: `firmware/README.md` (team guide) still mentions pulses limited to 800–2100 µs in its calibration paragraph; the firmware uses 500–2500 µs.
 
-Superseded versions in `documents/history/`: `firmware_8units_2026-11-17/` (8 units, ±20°, 800–2100 µs, U1–U4 limits), `firmware_track4_a3be33a/` (four-unit TRACK4), and `documents/supplementary/corte2_algorithms/` (single pair, second milestone).
+The desktop page that the team guide lists next to `SOFIA_Tracking/` is in `percepcion/SOFIA_Camara_TRACK.html`.
+
+Superseded versions in `historial/`: `firmware_8units_2026-11-17/` (8 units, ±20°, 800–2100 µs, U1–U4 limits), `firmware_track4_a3be33a/` (four-unit TRACK4), and `datos/corte2/source/SOFIA_Camara_Tracking/` (single pair, second milestone).

@@ -1,0 +1,11 @@
+item,qty,description,manufacturer_or_source,pcb_reference,datasheet_or_reference
+ESP32 DevKit,1,"Classic 38-pin development board, CP2102 USB interface","Espressif ESP32 module, generic carrier",U1,Espressif ESP32 datasheet (esp32classic)
+PCA9685 module,2,"16-channel 12-bit PWM driver, separate logic and V+ rails; I2C addresses 0x40 (q1) and 0x41 (q2)","NXP PCA9685 IC, generic module",U2; U3,NXP PCA9685 datasheet (pca9685)
+MG90S servo,8,"Metal-gear micro servo, two per unit (32 for the 16-unit panel); 0.25 A moving, 0.7 A stall budget",Generic MG90S,,mg90s; mg90sds (AZ-Delivery)
+Terminal J2,1,Two-position 5.00 mm screw terminal for actuator power,Phoenix MKDS-1.5-2 footprint,J2,
+Distribution PCB,1,"Revised two-layer power-distribution board (electronica/redesign, Gerbers included)","Authors' KiCad design, ITESO",,
+DC supply,1,"Adjustable regulated bench source, set to 5 V",Bench equipment,,
+Host computer,1,Perception and USB host running percepcion/SOFIA_Camara_TRACK.html,,,
+RGB camera,1,Camera for body and hand tracking,,,
+Phone,1,Mobile browser for the phone page served by the ESP32,,,
+Mechanics and wiring,set,"Frame, platforms, brackets, horns, conductors, fasteners",,,

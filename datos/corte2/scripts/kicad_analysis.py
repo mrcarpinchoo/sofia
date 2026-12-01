@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from sexp import parse, find, prop
 
-SRC = os.path.join(ROOT, "source", "SOFIA_PCB")
+SRC = os.path.join(ROOT, "..", "..", "electronica", "baseline")  # original board (was source/SOFIA_PCB)
 OUT = os.path.join(ROOT, "figures", "pcb"); os.makedirs(OUT, exist_ok=True)
 sch = parse(open(os.path.join(SRC, "SOFIA.kicad_sch"), encoding="utf-8").read())
 pcb = parse(open(os.path.join(SRC, "SOFIA.kicad_pcb"), encoding="utf-8").read())
